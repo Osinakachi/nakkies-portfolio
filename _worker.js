@@ -30,11 +30,11 @@ const SECURITY = {
 };
 
 const cacheFor = (pathname, type) => {
-  if (/^\/(site\.[0-9a-f]{8}\.(css|js)|[a-z-]+\.woff2)$/.test(pathname)) {
+  if (/^\/(site\.[0-9a-f]{8}\.(css|js)|[a-z0-9-]+\.[0-9a-f]{8}\.(webp|jpg|jpeg|png|gif|avif)|[a-z-]+\.woff2)$/.test(pathname)) {
     return 'public, max-age=31536000, immutable';
   }
   if (/^\/(robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest)$/.test(pathname)) return 'public, max-age=3600';
-  if (/^image\//.test(type) || /^font\//.test(type)) return 'public, max-age=86400';
+  if (/^image\//.test(type) || /^font\//.test(type)) return 'public, max-age=3600, must-revalidate';
   if (/text\/html/.test(type)) return 'public, max-age=0, must-revalidate';
   return 'public, max-age=3600';
 };

@@ -542,5 +542,61 @@
       .then(function () { if (btn) { btn.disabled = false; btn.innerHTML = label; } });
   });
 
+  /* ------------------------------------------------------------ services: where they meet */
+  (function () {
+    var box = $('[data-caps]'); if (!box) return;
+    var svg = $('.caps2-lines', box), mid = $('.caps2-mid', box), chip = $('.caps2-chip', box);
+    var cards = $$('.cap2', box), paths = [];
+    var NS = 'http://www.w3.org/2000/svg';
+    var build = function () {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      paths = [];
+      if (w.innerWidth < 992) return;
+      var b = box.getBoundingClientRect(), m = mid.getBoundingClientRect();
+      var mx = m.left - b.left + m.width / 2, my = m.top - b.top + m.height / 2, r = m.width / 2;
+      cards.forEach(function (c) {
+        var cr = c.getBoundingClientRect(), left = cr.left < m.left;
+        var x1 = (left ? cr.right : cr.left) - b.left, y1 = cr.top - b.top + cr.height / 2;
+        var dy = Math.max(-r * .8, Math.min(r * .8, y1 - my));
+        var x2 = mx + (left ? -1 : 1) * Math.sqrt(r * r - dy * dy), y2 = my + dy;
+        var cx = (x1 + x2) / 2;
+        var p = d.createElementNS(NS, 'path');
+        p.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C' + cx + ' ' + y1 + ' ' + cx + ' ' + y2 + ' ' + x2 + ' ' + y2);
+        svg.appendChild(p); paths.push(p);
+      });
+    };
+    var clear = function () {
+      box.removeAttribute('data-active');
+      cards.forEach(function (c) { c.classList.remove('is-on'); });
+      paths.forEach(function (p) { p.classList.remove('on'); });
+    };
+    var on = function (c) {
+      var i = cards.indexOf(c), side = c.closest('[data-side]').getAttribute('data-side');
+      clear(); box.setAttribute('data-active', side); c.classList.add('is-on');
+      if (paths[i]) paths[i].classList.add('on');
+      if (chip) chip.textContent = c.getAttribute('data-cap');
+    };
+    cards.forEach(function (c) {
+      c.addEventListener('mouseenter', function () { on(c); });
+      c.addEventListener('focus', function () { on(c); });
+      c.addEventListener('click', function () { if (c.classList.contains('is-on') && w.innerWidth < 992) clear(); else on(c); });
+    });
+    box.addEventListener('mouseleave', clear);
+    box.addEventListener('focusout', function (e) { if (!box.contains(e.relatedTarget)) clear(); });
+    build(); w.addEventListener('resize', build); w.addEventListener('load', build);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(build);
+    if (!reduce) {
+      var tick = false;
+      w.addEventListener('scroll', function () {
+        if (tick) return; tick = true;
+        raf(function () {
+          tick = false; var b = box.getBoundingClientRect();
+          var p = Math.max(0, Math.min(1, 1 - (b.top + b.height / 2) / w.innerHeight));
+          box.style.setProperty('--p', p.toFixed(3));
+        });
+      }, { passive: true });
+    }
+  })();
+
   runLoader();
 })();
