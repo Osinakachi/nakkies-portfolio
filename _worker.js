@@ -9,7 +9,7 @@ const DEFAULT_TO = 'osinakachi.anyachebelu@gmail.com';
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'", // Webflow animations set inline styles; scripts stay strict
+  "style-src 'self' 'unsafe-inline'", // per-card colour variables are set in style attributes; scripts stay strict
   "img-src 'self' data:",
   "font-src 'self' data:",
   "connect-src 'self'",
@@ -30,7 +30,7 @@ const SECURITY = {
 };
 
 const cacheFor = (pathname, type) => {
-  if (/^\/(site\.[0-9a-f]{8}\.(css|js)|poppins-[^/]+\.woff2?|webflow[^/]*\.js|jquery[^/]*\.js)$/.test(pathname)) {
+  if (/^\/(site\.[0-9a-f]{8}\.(css|js)|[a-z-]+\.woff2)$/.test(pathname)) {
     return 'public, max-age=31536000, immutable';
   }
   if (/^\/(robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest)$/.test(pathname)) return 'public, max-age=3600';
@@ -61,7 +61,7 @@ function redirectFor(pathname) {
   return null;
 }
 
-const DENY = /^\/(_worker\.js|build\.py|make_assets\.py|wrangler\.jsonc|assetsignore\.txt|build-report\.txt|(site|profile|projects|moneris|fonts)\.json|home\.(template|raw)\.html|[a-z-]+\.partial\.html|.*\.md|nav_ids\.json|pages\.css|site\.js)$/i;
+const DENY = /^\/(_worker\.js|build\.py|make_assets\.py|make_logo\.py|render_assets\.py|style\.css|covers\.html|wrangler\.jsonc|assetsignore\.txt|build-report\.txt|(site|profile|projects|moneris|fonts|home)\.json|home\.(template|raw)\.html|[a-z-]+\.partial\.html|.*\.md|nav_ids\.json|pages\.css|site\.js)$/i;
 
 // ---------------------------------------------------------------- forms
 const json = (body, status = 200) =>

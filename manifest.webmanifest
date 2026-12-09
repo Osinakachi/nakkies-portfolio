@@ -4,7 +4,7 @@
  "start_url": "/",
  "display": "browser",
  "lang": "en-CA",
- "background_color": "#000000",
+ "background_color": "#121019",
  "theme_color": "#000000",
  "icons": [
   {
@@ -16,6 +16,11 @@
    "src": "/icon-512.png",
    "sizes": "512x512",
    "type": "image/png"
+  },
+  {
+   "src": "/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
   }
  ]
 }
