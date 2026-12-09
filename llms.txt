@@ -1,15 +1,15 @@
 # Nakkie A.
 
-> Product and brand designer in Ontario, Canada. Senior product designer at Moneris, designing accessible payments products, design systems and brand identities.
+> Product and brand designer. Senior product designer at Moneris, designing accessible payments products, design systems and brand identities.
 
 This is a personal portfolio. It is not an official Moneris website, and the views here are my own.
 
 ## Pages
 
-- [Kiva · Nakkie A., Product and Brand Designer](https://nakkies-portfolio.pages.dev/): Product and brand designer in Ontario, Canada. Senior product designer at Moneris, designing accessible payments products, design systems and brand identities.
+- [Kiva · Nakkie A., Product and Brand Designer](https://nakkies-portfolio.pages.dev/): Product and brand designer. Senior product designer at Moneris, designing accessible payments products, design systems and brand identities.
 - [Work: product and brand design case studies | Nakkie A.](https://nakkies-portfolio.pages.dev/work): Case studies from the Moneris Go Portal redesign (reports, invoicing, recurring payments, a design system) and brand work.
-- [Product and brand design services | Nakkie A.](https://nakkies-portfolio.pages.dev/services): Brand identity, product design, design systems and UX audits from a product and brand designer in Canada.
-- [About Nakkie A., product and brand designer in Canada](https://nakkies-portfolio.pages.dev/about): Product and brand designer: graphic design roots, a master's from the University of Waterloo, and senior product design at Moneris.
+- [Product and brand design services | Nakkie A.](https://nakkies-portfolio.pages.dev/services): Brand identity, product design, design systems and UX audits from a product and brand designer.
+- [About Nakkie A., product and brand designer](https://nakkies-portfolio.pages.dev/about): Product and brand designer: graphic design roots, a master's from the University of Waterloo, and senior product design at Moneris.
 - [Studio: identity and visual work | Nakkie A.](https://nakkies-portfolio.pages.dev/studio): Logos, brand systems, illustration and visual explorations by product and brand designer Nakkie A.
 - [Notes on product and brand design | Nakkie A.](https://nakkies-portfolio.pages.dev/notes): Short writing on brand, product design and the space between, from real projects.
 - [Contact Nakkie A. about a project or a role](https://nakkies-portfolio.pages.dev/contact): Get in touch about brand or product design work, a role, or a project. I reply by email.

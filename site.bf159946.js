@@ -33,8 +33,7 @@
       var lat = Math.asin(-y) * 180 / Math.PI, lon = Math.atan2(z, x) * 180 / Math.PI;
       if (isLand(lat, lon)) land.push([x, y, z]); else if (i % 9 === 0) sea.push([x, y, z]);
     }
-    var home = ll(43.45, -80.49), origin = ll(6.34, 5.63); /* Kitchener-Waterloo, Benin City */
-    var LX = -0.45, LY = -0.55, LZ = 0.7;
+        var LX = -0.45, LY = -0.55, LZ = 0.7;
     this.rotY = 2.2; this.rotX = -0.42; this.vel = opts.speed || 0.0025; this.t = 0;
     var self = this;
     function proj(P, m) {
@@ -82,28 +81,6 @@
         ctx.fillStyle = lit > .45 ? '#F4F1EA' : lit > .2 ? '#D9D3FF' : '#A299FF';
         ctx.fillRect(cx + q[0] * R - sz / 2, cy + q[1] * R - sz / 2, sz, sz);
       }
-      /* journey arc: Benin City to Kitchener-Waterloo */
-      var cyc = (self.t % 420) / 300, head = Math.min(1, cyc), tail = Math.max(0, Math.min(1, cyc - .4));
-      ctx.lineWidth = 1.6; ctx.lineCap = 'round';
-      var prev = null;
-      for (var s = 0; s <= 48; s++) {
-        var u = tail + (head - tail) * s / 48, P = proj(slerp(origin, home, u), m);
-        var hidden = P[2] < 0 && (P[0] * P[0] + P[1] * P[1]) < 1;
-        var X = cx + P[0] * R, Y = cy + P[1] * R;
-        if (prev && !hidden && !prev[2]) {
-          ctx.globalAlpha = .25 + .75 * s / 48; ctx.strokeStyle = '#FF7AB8';
-          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(X, Y); ctx.stroke();
-        }
-        prev = [X, Y, hidden];
-      }
-      /* markers */
-      [[home, '#4FD1C5'], [origin, '#FF7AB8']].forEach(function (mk, k) {
-        var P = proj(mk[0], m); if (P[2] < 0.02) return;
-        var X = cx + P[0] * R, Y = cy + P[1] * R, ph = ((self.t + k * 60) % 120) / 120;
-        ctx.globalAlpha = (1 - ph) * .8; ctx.strokeStyle = mk[1]; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(X, Y, 3 + ph * 14, 0, Math.PI * 2); ctx.stroke();
-        ctx.globalAlpha = 1; ctx.fillStyle = mk[1]; ctx.beginPath(); ctx.arc(X, Y, 3, 0, Math.PI * 2); ctx.fill();
-      });
       /* specular sheen */
       ctx.globalAlpha = 1;
       g = ctx.createRadialGradient(cx - R * .45, cy - R * .5, 0, cx - R * .45, cy - R * .5, R * .7);
