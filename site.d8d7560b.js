@@ -219,6 +219,86 @@
   function kick() { $$('[data-reveal],[data-split]').forEach(function (el) { io.observe(el); }); }
   if (!root.classList.contains('is-loading')) kick();
 
+
+  /* ------------------------------------------------------------ work slides: reveal each screen as it lands */
+  var slides = $$('.work-card');
+  if (slides.length) {
+    var sio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('is-on'); }); }, { threshold: 0.35 });
+    slides.forEach(function (s) { sio.observe(s); });
+  }
+
+
+  /* ------------------------------------------------------------ living type: scroll-linked weight, cursor proximity, scroll skew */
+  var reduceMotion = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) {
+    var scrub = $$('.h-section, .bridge, .nk-title, .statement, .work-title');
+    var mq = $$('.marquee-track'), lastSY = w.scrollY, skew = 0, ticking = false;
+    var clamp01 = function (v) { return Math.max(0, Math.min(1, v)); };
+    var runScrub = function () {
+      ticking = false;
+      var vh = w.innerHeight, sy = w.scrollY, dy = sy - lastSY; lastSY = sy;
+      scrub.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -50 || r.top > vh + 50) return;
+        var p = clamp01((vh - r.top) / (vh * 0.75));
+        el.style.setProperty('--sp', p.toFixed(3));
+        el.style.setProperty('--py', ((0.5 - p) * 40).toFixed(1) + 'px');
+      });
+      skew += (Math.max(-7, Math.min(7, dy * 0.18)) - skew) * 0.25;
+      mq.forEach(function (m) { m.style.transform = 'skewX(' + (-skew).toFixed(2) + 'deg)'; });
+    };
+    var onSc = function () { if (!ticking) { ticking = true; raf(runScrub); } };
+    w.addEventListener('scroll', onSc, { passive: true }); runScrub();
+    (function relax() { if (Math.abs(skew) > 0.05) { skew *= 0.9; mq.forEach(function (m) { m.style.transform = 'skewX(' + (-skew).toFixed(2) + 'deg)'; }); } setTimeout(function () { raf(relax); }, 40); })();
+
+    /* hero headline: each word swells as the cursor comes near */
+    var hl = $('.hero-lines');
+    if (hl && w.matchMedia('(pointer: fine)').matches) {
+      var words = [];
+      var wrapWords = function (node) {
+        [].slice.call(node.childNodes).forEach(function (c) {
+          if (c.nodeType === 3) {
+            var f = d.createDocumentFragment();
+            c.textContent.split(/(\s+)/).forEach(function (t) {
+              if (!t) return;
+              if (/^\s+$/.test(t)) { f.appendChild(d.createTextNode(t)); return; }
+              var s = d.createElement('span'); s.className = 'pw'; s.textContent = t; f.appendChild(s); words.push(s);
+            });
+            node.replaceChild(f, c);
+          } else if (c.nodeType === 1 && !c.classList.contains('pw')) wrapWords(c);
+        });
+      };
+      wrapWords(hl);
+      var cache = [], measure = function () { cache = words.map(function (s) { var r = s.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); };
+      var mx = -999, my = -999, pend = false;
+      d.addEventListener('pointermove', function (e) {
+        mx = e.clientX; my = e.clientY;
+        if (pend) return; pend = true;
+        raf(function () {
+          pend = false;
+          var hr = hl.getBoundingClientRect();
+          if (my < hr.top - 200 || my > hr.bottom + 200) { words.forEach(function (s) { s.style.fontWeight = ''; }); return; }
+          measure();
+          words.forEach(function (s, i) {
+            var dist = Math.hypot(cache[i][0] - mx, (cache[i][1] - my) * 1.6);
+            s.style.fontWeight = String(Math.round(500 + 300 * clamp01(1 - dist / 260)));
+          });
+        });
+      }, { passive: true });
+    }
+  }
+
+  /* ------------------------------------------------------------ résumé page: print and download toast */
+  $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { w.print(); }); });
+  $$('[data-resume-dl]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var t = $('[data-toast]'); if (!t) return;
+      t.textContent = 'Downloaded. Thanks for reading.'; t.classList.add('on');
+      setTimeout(function () { t.classList.remove('on'); }, 3200);
+      if (w.NakkieDrone && w.NakkieDrone.say) w.NakkieDrone.say('For your files. Very official.');
+    });
+  });
+
   /* ------------------------------------------------------------ background colour shifts */
   var moodEls = $$('[data-bg]');
   if (moodEls.length) {
@@ -256,7 +336,7 @@
       spots.forEach(function (s, k) {
         var x = s[0] * m.cy1 - s[2] * m.sy1, z = s[0] * m.sy1 + s[2] * m.cy1, y = s[1];
         var y3 = y * m.cx1 - z * m.sx1, z3 = y * m.sx1 + z * m.cx1;
-        var R = m.R * 1.18, depth = (z3 + 1) / 2, o = orbits[k];
+        var R = m.R * 1.0, depth = (z3 + 1) / 2, o = orbits[k];
         o.style.transform = 'translate3d(' + (x * R).toFixed(1) + 'px,' + (y3 * R).toFixed(1) + 'px,0) scale(' + (.55 + depth * .6).toFixed(3) + ')';
         o.style.opacity = (.3 + depth * .7).toFixed(2);
         o.style.zIndex = depth > .5 ? 3 : 1;
@@ -377,16 +457,9 @@
   if (K && K.LINES) {
     var L = K.LINES, met = null;
     try { met = localStorage.getItem('nk-kiva-met'); localStorage.setItem('nk-kiva-met', '1'); } catch (e) { }
-    L.hello = met ? ['Welcome back.'] : ["Hi! I'm Kiva. Nakkie made me."];
-    L.back = ['Welcome back.', 'Here we are.', 'Have a look around.'];
-    L.poke = ['Hi again. Need a hand?', 'She studied computer science first.', 'Start with the case studies.', 'See the brand work in the Studio.'];
-    L.dizzy = ['Still here, still ready.'];
-    L.idle = ['Take your time.', 'This way. The work is below.'];
-    L.wake = ['Still here when you need me.'];
-    L.link = ['Good choice.', 'This way.'];
-    L.fast = ['Take your time.'];
-    L.form = ["Tell her what you're working on."];
-    L.sent = ["Delivered. She'll reply by email."];
+    var KL = w.KIVA_LINES || {};
+    Object.keys(KL).forEach(function (k) { L[k] = KL[k]; });
+    if (met && KL.back) L.hello = KL.back;
     if (/\/moneris-/.test(location.pathname)) L.hello = L.back = ["I'll step aside so you can read."];
     if (d.querySelector('.nf-num')) L.hello = L.back = ["This page doesn't exist. Let's get you back."];
   }

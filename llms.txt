@@ -12,6 +12,7 @@ This is a personal portfolio. It is not an official Moneris website, and the vie
 - [About Nakkie A., product and brand designer](https://nakkies-portfolio.pages.dev/about): Product and brand designer: graphic design roots, a master's from the University of Waterloo, and senior product design at Moneris.
 - [Studio: identity and visual work | Nakkie A.](https://nakkies-portfolio.pages.dev/studio): Logos, brand systems, illustration and visual explorations by product and brand designer Nakkie A.
 - [Notes on product and brand design | Nakkie A.](https://nakkies-portfolio.pages.dev/notes): Short writing on brand, product design and the space between, from real projects.
+- [Résumé · Nakkie A., Product and Brand Designer](https://nakkies-portfolio.pages.dev/resume): Résumé of Nakkie A., senior product and brand designer: Moneris Go Portal, design systems, brand identity and accessible payments UX.
 - [Contact Nakkie A. about a project or a role](https://nakkies-portfolio.pages.dev/contact): Get in touch about brand or product design work, a role, or a project. I reply by email.
 - [Privacy policy for this portfolio site | Nakkie A.](https://nakkies-portfolio.pages.dev/privacy): How this site handles the information you send through the contact form.
 - [Terms of use for this portfolio site | Nakkie A.](https://nakkies-portfolio.pages.dev/terms): Terms for using this portfolio site: who owns the content, how it may be used, and who to contact with questions.
