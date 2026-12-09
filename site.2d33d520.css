@@ -906,3 +906,40 @@ p,li{font-size:max(1em,1rem)}
 @media (min-width:992px){.hero-ctas{max-width:none;flex-wrap:nowrap}.hero-ctas .btn{white-space:nowrap}}
 .rs-sheet p,.rs-sheet li{font-size:1rem}
 .rs-bar{top:72px}
+
+/* ===== one continuous backdrop: the stage stays put, its colour glides with scroll, projects fade through on top ===== */
+.work-list{position:relative;height:calc(var(--n,4) * 100vh);height:calc(var(--n,4) * 100svh);margin-top:var(--sp-head)}
+.work-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#121019}
+.work-card,.work-card:nth-child(even){position:absolute;inset:0;min-height:0;border-radius:0;box-shadow:none;background:transparent!important;margin:0;will-change:opacity,transform;pointer-events:none;opacity:0}
+.work-card.is-active{pointer-events:auto}
+.work-card .work-info>*,.work-card .work-media .tilt{opacity:1!important;transform:none!important;transition:none}
+.work-card .work-media .tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important}
+.work-card:nth-child(even) .work-media,.work-card:nth-child(odd) .work-media{order:0}
+@media (max-width:991px){
+  .work-card,.work-card:nth-child(even){grid-template-columns:1fr;align-content:center;gap:1rem;padding:5rem var(--gutter) 2rem}
+  .work-media img{max-height:34svh;width:100%;object-fit:contain}
+  .work-card .work-sum,.work-card .tags{display:none}
+  .work-card .work-title{font-size:clamp(2rem,9vw,3rem);margin:.6rem 0}
+  .work-card .work-go{margin-top:1rem}
+}
+
+/* ===== résumé: a sheet on a lit stage ===== */
+.rs-stage{overflow:hidden}
+.rs-glow{position:absolute;inset:-10% -10% auto;height:70%;background:radial-gradient(40% 50% at 20% 30%,rgba(162,153,255,.35),transparent 70%),radial-gradient(35% 45% at 85% 20%,rgba(255,122,184,.22),transparent 70%);filter:blur(30px);pointer-events:none}
+.rs-stage .wrap{position:relative}
+.rs-paper{position:relative;max-width:900px;margin:0 auto;perspective:1400px}
+.rs-paper::before,.rs-paper::after{content:"";position:absolute;inset:14px -10px -14px;border-radius:16px;background:#E9E5F6;transform:rotate(-1.4deg);box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+.rs-paper::after{background:#D9D3FF;transform:rotate(1.2deg);inset:26px -4px -26px;z-index:-1}
+.rs-paper::before{z-index:-1}
+.rs-sheet{position:relative;transform:rotateX(var(--sx,0deg)) rotateY(var(--sy,0deg));transition:transform .5s var(--ease);box-shadow:0 60px 100px -40px rgba(0,0,0,.65),0 0 0 1px rgba(23,19,31,.06)}
+.rs-progress{position:sticky;top:132px;z-index:5;height:3px;max-width:900px;margin:0 auto 1.2rem;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.rs-progress i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--rp,0));background:var(--grad)}
+.rs-job{border-radius:12px;padding:.6rem .8rem;margin:0 -.8rem 1rem;transition:background .3s}
+.rs-job:hover{background:#F4F1FF}
+.rs-skills>div{padding:.5rem .8rem;margin:0 -.8rem;border-radius:12px;transition:background .3s,transform .4s var(--ease)}
+.rs-skills>div:hover{background:#F4F1FF;transform:translateX(6px)}
+.rs-head h2{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rs-end{color:var(--paper)}
+@media (max-width:700px){.rs-progress{top:120px}.rs-paper::before,.rs-paper::after{display:none}}
+@media (prefers-reduced-motion:reduce){.rs-sheet{transform:none!important;transition:none}.rs-job,.rs-skills>div{transition:none}}
+@media print{.rs-glow,.rs-progress,.rs-paper::before,.rs-paper::after{display:none!important}.rs-sheet{transform:none!important}.rs-stage{background:#fff!important}.rs-head h2{color:#17131F;background:none}}

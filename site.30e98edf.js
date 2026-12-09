@@ -220,13 +220,53 @@
   if (!root.classList.contains('is-loading')) kick();
 
 
-  /* ------------------------------------------------------------ work slides: reveal each screen as it lands */
-  var slides = $$('.work-card');
-  if (slides.length) {
-    var sio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('is-on'); }); }, { threshold: 0.35 });
-    slides.forEach(function (s) { sio.observe(s); });
+  /* ------------------------------------------------------------ work: one backdrop whose colour glides while projects pass over it */
+  var wl = $('.work-list'), stage = wl && $('.work-stage', wl), wcards = wl ? $$('.work-card', wl) : [];
+  if (wl && stage && wcards.length) {
+    var cols = wl.getAttribute('data-colors').split(','), N = wcards.length;
+    var rgb = function (h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; };
+    var crgb = cols.map(rgb);
+    var drawWork = function () {
+      var r = wl.getBoundingClientRect(), vh = w.innerHeight, span = r.height - vh;
+      var u = Math.max(0, Math.min(1, -r.top / span));
+      var keys = [0]; for (var i = 0; i < N; i++) keys.push((i + 0.5) / N); keys.push(1);
+      var k = 0; while (k < keys.length - 2 && u > keys[k + 1]) k++;
+      var f = (u - keys[k]) / (keys[k + 1] - keys[k]); f = f * f * (3 - 2 * f);
+      var c = crgb[k].map(function (v, n) { return Math.round(v + (crgb[k + 1][n] - v) * f); });
+      stage.style.backgroundColor = 'rgb(' + c.join(',') + ')';
+      wcards.forEach(function (card, i) {
+        var d = u - (i + 0.5) / N; if ((i === 0 && d < 0) || (i === N - 1 && d > 0)) d = 0; var o = Math.max(0, Math.min(1, (0.5 / N - Math.abs(d)) / (0.18 / N)));
+        card.style.opacity = o.toFixed(3);
+        card.style.transform = 'translateY(' + (d * N * -70).toFixed(1) + 'px)';
+        card.classList.toggle('is-active', o > 0.6);
+      });
+    };
+    var wt = false;
+    w.addEventListener('scroll', function () { if (!wt) { wt = true; raf(function () { wt = false; drawWork(); }); } }, { passive: true });
+    w.addEventListener('resize', drawWork); drawWork();
   }
 
+  /* ------------------------------------------------------------ résumé page: sheet tilt and reading progress */
+  var rsSheet = $('[data-tilt-sheet]'), rsBar = $('.rs-progress');
+  if (rsSheet && !(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) && w.matchMedia('(pointer: fine)').matches) {
+    var rsPend = false;
+    d.addEventListener('pointermove', function (e) {
+      if (rsPend) return; rsPend = true;
+      raf(function () {
+        rsPend = false; var r = rsSheet.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > w.innerHeight) return;
+        var x = (e.clientX - (r.left + r.width / 2)) / w.innerWidth, y = (e.clientY - w.innerHeight / 2) / w.innerHeight;
+        rsSheet.style.setProperty('--sy', (x * 3).toFixed(2) + 'deg'); rsSheet.style.setProperty('--sx', (-y * 2).toFixed(2) + 'deg');
+      });
+    }, { passive: true });
+  }
+  if (rsSheet && rsBar) {
+    var rsT = false, setRp = function () {
+      rsT = false; var r = rsSheet.getBoundingClientRect(), h = r.height - w.innerHeight * 0.5;
+      rsBar.style.setProperty('--rp', Math.max(0, Math.min(1, -r.top / h)).toFixed(3));
+    };
+    w.addEventListener('scroll', function () { if (!rsT) { rsT = true; raf(setRp); } }, { passive: true }); setRp();
+  }
 
   /* ------------------------------------------------------------ living type: scroll-linked weight, cursor proximity, scroll skew */
   var reduceMotion = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -289,7 +329,9 @@
   }
 
   /* ------------------------------------------------------------ résumé page: print and download toast */
-  $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { w.print(); }); });
+  var lastPrint = 0;
+  $$('[data-print]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); var n = Date.now(); if (n - lastPrint < 1000) return; lastPrint = n; w.print(); }); });
+  $$('.to-top').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); w.scrollTo({ top: 0, behavior: 'smooth' }); }); });
   $$('[data-resume-dl]').forEach(function (a) {
     a.addEventListener('click', function () {
       var t = $('[data-toast]'); if (!t) return;
