@@ -13,8 +13,10 @@ The source (content JSON files, `build.py`, `style.css`, docs) is kept outside t
 
 ## Contact form
 The worker emails form messages through Resend. In Cloudflare, open the project, then Settings > Variables and Secrets (Production):
-1. Add a secret named `RESEND_API_KEY` with your Resend API key. Never put the key in this repository.
-2. Optional variables: `TO_EMAIL` (where messages go) and `FROM_EMAIL`.
+1. Add a secret named `RESEND_API_KEY` with a Resend API key that has **Sending access** only (not Full access). Never put the key in this repository.
+   Until a sending domain is verified in Resend, the form sends from Resend's test address `onboarding@resend.dev`, which only delivers to the email you signed up to Resend with. So sign up to Resend with the same address messages should go to.
+   If a send fails, Cloudflare's worker logs now show Resend's reason.
+2. Optional variables: `TO_EMAIL` (where messages go) and `FROM_EMAIL`. Set `FROM_EMAIL` (for example `Nakkie <hello@mail.yourdomain.com>`) only after that domain shows Verified in Resend.
 3. Redeploy (secrets only apply after a new deployment), then send a test message from the live Contact page.
 
 ## Still to replace
