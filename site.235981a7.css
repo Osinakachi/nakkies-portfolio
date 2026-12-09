@@ -1235,3 +1235,94 @@ p,li,figcaption,.lead,.nk-lede{text-wrap:pretty}
 .wk-meta{margin-top:clamp(1.6rem,3.4vw,2.6rem);gap:2.5rem}
 .wk-hook{max-width:42ch}
 @media (max-width:767px){.wk-item{padding-top:clamp(6rem,22svh,11rem)}.wk-name{margin-top:-.12em}.wk-meta{gap:1.4rem}}
+
+/* ===== Review fixes: Work backdrop stays inside the showcase, Résumé is a plain nav item ===== */
+.wk-layer{position:absolute;inset:0;z-index:0;pointer-events:none}
+.wk-bg{margin-bottom:0}
+.wk+.center-cta{position:relative;z-index:2}
+.nav-resume{display:none}
+.nw{white-space:nowrap}
+.btn>.nw,.talk-note>.nw,.to-top>.nw,.wk-go>.nw{display:contents}
+.footer a>.nw{display:contents}
+/* one-line emails at every width: size from the container, never break mid-word */
+.contact-card,:has(>.footer-mail){container-type:inline-size}
+.contact-mail,.footer-mail{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.contact-mail{font-size:min(clamp(1.3rem,2.2vw,2.1rem),5.5cqi)}
+.footer-mail{font-size:min(clamp(1.1rem,2.1vw,2rem),5.5cqi)}
+.contact-list span{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.nk-study-go{white-space:nowrap}
+/* short labels: no stranded words */
+.stat>span{max-width:none;text-wrap:balance}
+.what h3{font-size:clamp(1.45rem,1.9vw,1.8rem);text-wrap:balance}
+.what h4,.caps2 h4{text-wrap:balance}
+
+/* ===== What I bring: live connections into the hub ===== */
+.caps2{--cp:#5B49E6;--cb:#D6368A}
+.caps2-lines .trk{fill:none;stroke:rgba(23,19,31,.2);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s var(--ease),stroke .3s,stroke-width .3s;animation:none}
+.caps2.is-drawn .caps2-lines .trk{stroke-dashoffset:0}
+.caps2-lines .trk.on{stroke:rgba(23,19,31,.55);stroke-width:2;stroke-dasharray:1;animation:none}
+.caps2-lines .flow{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:.07 .93;stroke-dashoffset:1;opacity:0;animation:capsflow 3.6s linear infinite;transition:opacity .6s .9s,stroke-width .3s}
+.caps2-lines .flow.p{stroke:var(--cp)}.caps2-lines .flow.b{stroke:var(--cb)}
+.caps2.is-drawn .caps2-lines .flow{opacity:.55}
+.caps2.is-drawn .caps2-lines .flow.on{opacity:1;stroke-width:3.5;stroke-dasharray:.16 .84;animation-duration:1.4s;transition-delay:0s}
+@keyframes capsflow{to{stroke-dashoffset:0}}
+.caps2-lines .nd{fill:#F4F1EA;stroke:rgba(23,19,31,.35);stroke-width:1.5;opacity:0;transition:opacity .5s 1s,fill .3s,stroke .3s,r .3s}
+.caps2.is-drawn .caps2-lines .nd{opacity:1}
+.caps2-lines .nd.on{r:6;stroke:#F4F1EA;stroke-width:2}
+.caps2-lines .nd.p.on{fill:var(--cp)}.caps2-lines .nd.b.on{fill:var(--cb)}
+.caps2[data-active] .cap2:not(.is-on){opacity:.6}
+.cap2{transition:background .35s,transform .5s var(--ease),box-shadow .35s,opacity .35s}
+.caps2[data-active="product"] .caps2-ring{border-color:var(--cp);border-style:solid;animation-duration:12s}
+.caps2[data-active="brand"] .caps2-ring{border-color:var(--cb);border-style:solid;animation-duration:12s}
+.caps2-mid h4{font-size:clamp(1.5rem,2.2vw,2.2rem);white-space:nowrap}
+.caps2-mid{transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.caps2[data-active="product"] .caps2-mid{box-shadow:0 30px 70px -20px rgba(23,19,31,.45),0 0 0 8px rgba(91,73,230,.12)}
+.caps2[data-active="brand"] .caps2-mid{box-shadow:0 30px 70px -20px rgba(23,19,31,.45),0 0 0 8px rgba(214,54,138,.12)}
+/* brand cards are twice as tall as product cards: let the art fill the space instead of leaving a hole */
+@media (min-width:992px){
+  .caps2-col[data-side="brand"] .cap2-art{flex:1;height:auto;min-height:110px;align-items:center;justify-content:center;margin-top:1rem;border-radius:18px;background:rgba(23,19,31,.04)}
+  .caps2-col[data-side="brand"] .art-identity::before{font-size:clamp(3.6rem,5vw,5.2rem);align-self:center}
+  .caps2-col[data-side="brand"] .art-identity i{width:clamp(38px,3.4vw,52px);height:clamp(38px,3.4vw,52px)}
+  .caps2-col[data-side="brand"] .art-visual i{width:clamp(62px,6vw,96px);height:clamp(62px,6vw,96px);margin-left:-28px}
+  .caps2-col[data-side="brand"] .art-visual i:first-child{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.caps2-lines .flow{display:none}.caps2-lines .trk{transition:none;stroke-dashoffset:0}}
+
+/* ===== The road so far: a rail that fills as you read, the active stop lights up, the year rolls ===== */
+@media (min-width:861px){.tl-side{position:sticky;top:clamp(90px,14vh,130px);align-self:start}}
+.section .tl-year,.tl-year{margin-top:clamp(1.6rem,4vw,3rem);font-family:var(--f-display);font-weight:700;font-size:clamp(4rem,9vw,8.5rem);line-height:.9;letter-spacing:-.04em;color:var(--yc,#4A3AD0)!important;overflow:hidden;height:1em;font-variant-numeric:tabular-nums;transition:color .5s}
+.tl-year span{display:block;transition:transform .55s var(--ease),opacity .4s}
+.tl-year.out span{transform:translateY(-60%);opacity:0;transition-duration:.22s}
+.tl-year.in span{transform:translateY(60%);opacity:0;transition:none}
+@media (max-width:860px){.tl-year{display:none}}
+.tl-key span{transition:opacity .4s}
+.tl-key[data-on] span{opacity:.4}
+.tl-key[data-on="brand"] span[data-k="brand"],.tl-key[data-on="product"] span[data-k="product"],.tl-key[data-on="both"] span[data-k="both"]{opacity:1}
+.tl{--tp:0;padding-left:.2rem}
+.tl::before,.tl::after{content:"";position:absolute;left:4px;top:1.9rem;bottom:2rem;width:2px;border-radius:2px;background:rgba(23,19,31,.12)}
+.tl::after{background:linear-gradient(#4A3AD0,#B0215F 55%,#9A4A00);transform-origin:top;transform:scaleY(var(--tp))}
+.section:not(.light) .tl::before{background:rgba(244,241,234,.14)}
+.tl-row{padding-left:2.2rem;border-top:0;transition:opacity .45s var(--ease)}
+.tl-row+.tl-row{border-top:1px solid rgba(23,19,31,.08)}
+.tl-row::before{z-index:1;left:0;width:10px;height:10px;box-shadow:0 0 0 4px #F4F1EA;transition:transform .45s var(--ease),box-shadow .45s}
+.tl-row>div{transition:transform .5s var(--ease)}
+.tl-row h3{font-size:clamp(1.2rem,1.6vw,1.45rem);line-height:1.2;letter-spacing:-.01em}
+.tl-row h3 small{margin-top:.25rem;font-size:.95rem}
+.tl-lane{padding:.3rem .6rem;border-radius:99px;background:color-mix(in srgb,var(--cd,var(--c)) 10%,transparent);margin-bottom:.6rem}
+.exp-when{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl.is-live .tl-row{opacity:.5}
+.tl.is-live .tl-row.is-on{opacity:1}
+.tl.is-live .tl-row.is-on::before{transform:scale(1.6);box-shadow:0 0 0 4px #F4F1EA,0 0 0 9px color-mix(in srgb,var(--cd,var(--c)) 22%,transparent)}
+.tl.is-live .tl-row.is-on>div{transform:translateX(6px)}
+.tl-row:hover{opacity:1!important}
+@media (prefers-reduced-motion:reduce){.tl-row,.tl-row>div,.tl-year span{transition:none}.tl.is-live .tl-row.is-on>div{transform:none}}
+
+/* ===== Case studies: boards get room to breathe, captions clearly belong to their board ===== */
+.nk-board{margin:clamp(2.5rem,5vw,4rem) 0!important}
+.nk-board+.nk-board,.nk-board+.nk-board-grid,.nk-board-grid+.nk-board{margin-top:clamp(4rem,8vw,6rem)!important}
+.nk-board figcaption{display:flex;gap:.7rem;align-items:baseline;margin-top:1.2rem!important;max-width:64ch;font-size:clamp(.84rem,.95vw,.92rem)!important;line-height:1.55!important;color:var(--muted)!important}
+.nk-board figcaption::before{content:"";flex:none;width:18px;height:2px;border-radius:2px;background:var(--lilac);transform:translateY(-.3em)}
+.nk-board-grid{gap:clamp(2.2rem,4vw,3rem) clamp(1.2rem,2.4vw,2rem)!important;margin:clamp(2.5rem,5vw,4rem) 0!important}
+.nk-board-grid .nk-board{margin:0!important}
+.nk-board+p,.nk-board+h3,.nk-board-grid+p,.nk-board-grid+h3{margin-top:clamp(2rem,4vw,3rem)}
+.footer nav a,.footer-cols a,.footer h3+a,.footer a:not(.footer-mail):not(.btn){white-space:nowrap}
