@@ -113,6 +113,35 @@
     };
   }
 
+  /* the loader globe grows into the hero globe (home) or opens out into the page (other pages) */
+  function expandGlobe(el, cv, gl) {
+    var target = $('[data-globe="hero"] canvas');
+    var reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var a = cv.getBoundingClientRect(), b = target && target.getBoundingClientRect();
+    var inner = $('.loader-inner', el), dur = 1100;
+    var fin = function () { root.classList.remove('is-loading', 'is-expanding'); el.style.display = 'none'; };
+    if (reduce) setTimeout(kick, 0);
+    if (reduce) { fin(); return; }
+    var hero = b && b.width > 80 && a.width > 0;
+    root.classList.add('is-expanding');
+    el.classList.add('expanding');
+    cv.style.transition = 'transform ' + dur + 'ms cubic-bezier(.65,0,.2,1), opacity .5s ease ' + (dur - 450) + 'ms';
+    cv.style.willChange = 'transform';
+    setTimeout(kick, 520);
+    var spin = setInterval(function () { gl.rotY += gl.vel * 2; gl.draw(); }, 16);
+    requestAnimationFrame(function () {
+      if (hero) {
+        var dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+        cv.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + (b.width / a.width) + ')';
+        cv.style.opacity = '0';
+      } else {
+        cv.style.transform = 'scale(7)';
+        cv.style.opacity = '0';
+      }
+    });
+    setTimeout(function () { clearInterval(spin); fin(); }, dur + 80);
+  }
+
   /* ------------------------------------------------------------ loader */
   function runLoader() {
     var el = $('.loader');
@@ -130,31 +159,15 @@
       if (pct >= 100) {
         done = true;
         store.set('nk-seen', '1');
-        el.classList.add('done');
-        setTimeout(function () { root.classList.remove('is-loading'); kick(); }, 900);
+        expandGlobe(el, cv, gl);
         return;
       }
       raf(tick);
     })(start);
   }
 
-  /* ------------------------------------------------------------ page transitions */
-  var curtain = $('.curtain');
-  if (curtain && !reduce) {
-    if (store.get('nk-curtain')) { store.del('nk-curtain'); curtain.classList.add('out'); }
-    d.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href]');
-      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (a.target === '_blank' || a.hasAttribute('download') || /^(mailto|tel):/.test(a.getAttribute('href'))) return;
-      var url = new URL(a.href, location.href);
-      if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash) || /\.(xml|txt|jpg|png|pdf)$/.test(url.pathname)) return;
-      e.preventDefault();
-      store.set('nk-curtain', '1');
-      curtain.classList.remove('out'); curtain.classList.add('in');
-      setTimeout(function () { location.href = url.href; }, 520);
-    });
-    w.addEventListener('pageshow', function (e) { if (e.persisted) curtain.classList.remove('in', 'out'); });
-  }
+  /* page transitions: Kiva's swoop wipe (kiva3d.js) replaces the old curtain; no site code needed */
+  var curtain = null;
 
   /* ------------------------------------------------------------ header + menu */
   var header = $('.site-header'), lastY = 0;
@@ -373,6 +386,33 @@
       ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
     });
   });
+
+
+  /* ------------------------------------------------------------ ?topic=hi preselects a contact topic */
+  var tq = (location.search.match(/[?&]topic=([^&]+)/) || [])[1];
+  if (tq) {
+    var tb = $$('[data-topic]').filter(function (b) { return b.getAttribute('data-topic').toLowerCase().indexOf(decodeURIComponent(tq).toLowerCase()) > -1; })[0];
+    if (tb) tb.click();
+  }
+
+  /* ------------------------------------------------------------ Kiva, the mascot: her lines (copy doc, section 1a) */
+  var K = w.NakkieDrone;
+  if (K && K.LINES) {
+    var L = K.LINES, met = null;
+    try { met = localStorage.getItem('nk-kiva-met'); localStorage.setItem('nk-kiva-met', '1'); } catch (e) { }
+    L.hello = met ? ['Welcome back.'] : ["Hi! I'm Kiva. Nakkie made me."];
+    L.back = ['Welcome back.', 'Here we are.', 'Have a look around.'];
+    L.poke = ['Hi again. Need a hand?', 'She studied computer science first.', 'Start with the case studies.', 'See the brand work in the Studio.'];
+    L.dizzy = ['Still here, still ready.'];
+    L.idle = ['Take your time.', 'This way. The work is below.'];
+    L.wake = ['Still here when you need me.'];
+    L.link = ['Good choice.', 'This way.'];
+    L.fast = ['Take your time.'];
+    L.form = ["Tell her what you're working on."];
+    L.sent = ["Delivered. She'll reply by email."];
+    if (/\/moneris-/.test(location.pathname)) L.hello = L.back = ["I'll step aside so you can read."];
+    if (d.querySelector('.nf-num')) L.hello = L.back = ["This page doesn't exist. Let's get you back."];
+  }
 
   /* ------------------------------------------------------------ copy email */
   $$('[data-copy]').forEach(function (b) {
