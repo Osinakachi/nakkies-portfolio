@@ -1383,7 +1383,7 @@ body{transition:background-color .45s var(--ease)}
 @media (min-width:992px){.about-hero{align-items:center}}
 .about-more{max-width:40rem;margin-top:1.2rem;color:var(--fg2,rgba(244,241,234,.72));font-size:clamp(1rem,1.1vw,1.12rem);line-height:1.65}
 .sig{margin:1.6rem 0 0;color:var(--paper,#F4F1EA);line-height:0}
-.sig svg{display:block;height:clamp(64px,6.4vw,92px);width:auto;max-width:100%;overflow:visible}
+.sig svg{display:block;height:clamp(84px,8.2vw,120px);width:auto;max-width:100%;overflow:visible}
 .js .sig[data-reveal] svg{clip-path:inset(-10% 100% -10% 0);transition:clip-path 1.8s cubic-bezier(.45,.05,.25,1) .5s}
 .js .sig[data-reveal].in svg{clip-path:inset(-10% -2% -10% 0)}
 @media (prefers-reduced-motion:reduce){.js .sig[data-reveal] svg{clip-path:none;transition:none}}
