@@ -1377,3 +1377,155 @@ body .nd-panel input::placeholder,.kp #talk input::placeholder{color:#8F89A0}
 /* bigger hub so its words breathe */
 @media (min-width:1200px){.caps2{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);column-gap:clamp(3.8rem,5.8vw,6.6rem)}.caps2-mid{width:100%;padding:clamp(2.4rem,3.4vw,3.6rem)}.caps2-mid p:not(.caps2-label){font-size:clamp(.86rem,.95vw,.95rem);line-height:1.5}}
 @media (min-width:1200px){.caps2-col[data-side="brand"] .art-identity::before{font-size:clamp(2.8rem,3.6vw,4.4rem);margin-right:.7rem}.caps2-col[data-side="brand"] .art-identity i{width:clamp(28px,2.4vw,44px);height:clamp(28px,2.4vw,44px)}.caps2-col[data-side="brand"] .cap2-art{gap:.45rem;padding-inline:.6rem}}
+
+/* =====================================================================
+   Light mode. Dark stays the default; html[data-theme="light"] is set by init.js
+   before first paint when the visitor picks light with the header toggle.
+   Light mode is the same palette, lifted: lilac-cream base, blush, mint and
+   apricot section moods, deep-ink text, and deeper accents so text keeps AA contrast.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- the toggle (matches the sound button) */
+.nk-theme{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;padding:0;
+  border-radius:999px;border:1px solid var(--line,rgba(244,241,234,.12));background:transparent;color:inherit;cursor:pointer;
+  transition:border-color .3s,background-color .3s,color .3s}
+.nk-theme:hover{border-color:currentColor}
+.nk-theme:focus-visible{outline:2px solid var(--lilac,#A299FF);outline-offset:3px}
+.nk-theme-ico{display:block;width:20px;height:20px;overflow:visible;transition:transform .6s var(--ease,ease)}
+.nk-theme-core{transition:r .5s var(--ease,ease)}
+.nk-theme-bite{transition:cx .5s var(--ease,ease),cy .5s var(--ease,ease)}
+.nk-theme-rays{transform-origin:12px 12px;transition:transform .5s var(--ease,ease),opacity .35s}
+/* dark (default): a crescent moon */
+.nk-theme .nk-theme-core{r:8px}
+.nk-theme .nk-theme-bite{cx:17px;cy:7px}
+.nk-theme .nk-theme-rays{opacity:0;transform:rotate(-45deg) scale(.4)}
+.nk-theme .nk-theme-ico{transform:rotate(-20deg)}
+/* light: a sun */
+html[data-theme="light"] .nk-theme .nk-theme-core{r:4.6px}
+html[data-theme="light"] .nk-theme .nk-theme-bite{cx:30px;cy:-6px}
+html[data-theme="light"] .nk-theme .nk-theme-rays{opacity:1;transform:none}
+html[data-theme="light"] .nk-theme .nk-theme-ico{transform:rotate(90deg)}
+.nk-theme-tip{position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-4px);white-space:nowrap;font:600 .75rem/1 var(--f-body,system-ui);
+  padding:.45rem .6rem;border-radius:8px;background:var(--paper,#F4F1EA);color:var(--ink,#121019);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+@media (hover:hover){.nk-theme:hover .nk-theme-tip{opacity:1;transform:translate(-50%,0)}}
+.nk-theme:focus-visible .nk-theme-tip{opacity:1;transform:translate(-50%,0)}
+.site-header .wrap .nk-theme + .nk-sound{margin-left:-.25rem}
+.nk-theme.nk-float{position:fixed;left:66px;bottom:14px;z-index:70;background:rgba(18,16,25,.7);backdrop-filter:blur(10px)}
+.nk-theme.nk-float .nk-theme-tip{top:auto;bottom:calc(100% + 8px);left:0;transform:none}
+@media print{.nk-theme{display:none}}
+
+/* the switch itself: a circle of the new theme opens from the button (view transitions), or a soft crossfade */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.nk-vt *,html.nk-vt *::before,html.nk-vt *::after{transition:none!important}
+html.nk-theme-fade body,html.nk-theme-fade body *,html.nk-theme-fade body *::before,html.nk-theme-fade body *::after{
+  transition:background-color .6s var(--ease,ease),color .6s var(--ease,ease),border-color .6s var(--ease,ease),fill .6s,stroke .6s,box-shadow .6s!important}
+
+/* ---------------------------------------------------------------- tokens */
+html[data-theme="light"]{
+  --ink:#F3EFF8;          /* base: lilac cream, not white */
+  --ink-2:#ECE6F6;        /* raised surface */
+  --ink-3:#FBF9FE;        /* card */
+  --line:rgba(23,19,31,.13);
+  --paper:#17131F;        /* text */
+  --muted:#4F4960;        /* secondary text, 7:1 on base */
+  --lilac:#5B49E6;        /* accents deepen so they hold AA as text */
+  --pink:#B8226E;
+  --apricot:#9A4A00;
+  --teal:#0D6B63;
+  --grad:linear-gradient(100deg,#5B49E6,#B8226E 55%,#B85A0A);
+  --mood-ink:#F3EFF8; --mood-violet:#ECE7FB; --mood-plum:#F8E9F1; --mood-teal:#E5F4F1; --mood-night:#E8EBF9;
+  --shadow:0 40px 80px -30px rgba(52,36,120,.28),0 18px 36px -18px rgba(52,36,120,.18);
+  color-scheme:light;
+}
+html[data-theme="light"] body{background:var(--ink);color:var(--paper)}
+html[data-theme="light"] body::after{opacity:.035;mix-blend-mode:multiply}
+html[data-theme="light"] ::selection{background:#5B49E6;color:#fff}
+
+/* ---------------------------------------------------------------- logo: both versions ship, the theme picks one */
+.logo-on-light{display:none!important}
+html[data-theme="light"] .logo-on-dark{display:none!important}
+html[data-theme="light"] .logo-on-light{display:block!important}
+
+/* ---------------------------------------------------------------- header and menu */
+html[data-theme="light"] .site-header.is-scrolled{background:rgba(243,239,248,.72);box-shadow:0 1px 0 var(--line)}
+html[data-theme="light"] .nav-links a:hover{background:rgba(23,19,31,.06)}
+html[data-theme="light"] .nav-resume{box-shadow:inset 0 0 0 1.5px rgba(23,19,31,.28)}
+html[data-theme="light"] .nk-sound[aria-pressed="true"]{background:rgba(91,73,230,.12)}
+html[data-theme="light"] .nk-sound.nk-float,html[data-theme="light"] .nk-theme.nk-float{background:rgba(243,239,248,.8)}
+/* menu and footer keep their lilac, a shade lighter, with ink text (same pairing as dark mode) */
+html[data-theme="light"] .menu-panel,html[data-theme="light"] .footer{--lilac:#C9C2FF;--ink:#17131F;--paper:#F4F1EA;--muted:#3A3450;--line:rgba(23,19,31,.16)}
+
+/* ---------------------------------------------------------------- text set in fixed light greys on dark */
+html[data-theme="light"] .hero-sub,html[data-theme="light"] .hero-line .hero-sub,html[data-theme="light"] .intro-story,
+html[data-theme="light"] .nk-prose p,html[data-theme="light"] .nk-prose li,html[data-theme="light"] .nk-facts dd,
+html[data-theme="light"] .nk-cs-section>p,html[data-theme="light"] .nk-cs-section li,html[data-theme="light"] .nk-findings>div>span+span,
+html[data-theme="light"] .nk-decision dd,html[data-theme="light"] .scene-row p,html[data-theme="light"] .oc-close{color:#3A3450}
+html[data-theme="light"] .step-n{-webkit-text-stroke-color:rgba(23,19,31,.3)}
+
+/* ---------------------------------------------------------------- surfaces: white glass instead of white-on-dark tints */
+html[data-theme="light"] .marquee{background:rgba(255,255,255,.35)}
+html[data-theme="light"] .nk-metrics li,html[data-theme="light"] .what>li:not(.section.light .what>li){background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.5));box-shadow:inset 0 0 0 1px rgba(23,19,31,.08),0 18px 40px -28px rgba(52,36,120,.3)}
+html[data-theme="light"] .nk-field input,html[data-theme="light"] .nk-field textarea{background:rgba(255,255,255,.7)}
+html[data-theme="light"] .chips-marquee li{background:rgba(255,255,255,.6)}
+html[data-theme="light"] .cap2{background:rgba(255,255,255,.55)}
+html[data-theme="light"] .note-card{background:radial-gradient(60% 80% at 100% 0,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%),rgba(255,255,255,.55)}
+html[data-theme="light"] .footer-copy.on-dark{background:rgba(23,19,31,.06)}
+html[data-theme="light"] .footer-copy.on-dark:hover{background:rgba(23,19,31,.12)}
+html[data-theme="light"] .caps2-ring{border-color:rgba(23,19,31,.18)}
+html[data-theme="light"] .nk-shot-slot::before{border-color:rgba(23,19,31,.22)}
+html[data-theme="light"] .rs-progress{background:rgba(23,19,31,.1)}
+/* cards with a dark gradient body: lift to soft white-lilac */
+html[data-theme="light"] .contact-card,html[data-theme="light"] .nk-decision,html[data-theme="light"] .nk-study-card{
+  background:linear-gradient(160deg,#FFFFFF,#F1ECFA);box-shadow:var(--shadow),inset 0 0 0 1px rgba(23,19,31,.06)}
+/* softer shadows: a dark-mode shadow on a light page reads as dirt */
+html[data-theme="light"] .orbit{box-shadow:0 20px 40px -18px rgba(52,36,120,.45),0 0 0 1px rgba(23,19,31,.08)}
+html[data-theme="light"] .orbit:hover,html[data-theme="light"] .orbit:focus-visible{box-shadow:0 20px 40px -18px rgba(52,36,120,.45),0 0 0 2px var(--lilac)}
+html[data-theme="light"] .badge{box-shadow:0 20px 40px -14px rgba(52,36,120,.35)}
+html[data-theme="light"] .work-media .tilt{box-shadow:var(--shadow),0 0 0 1px rgba(23,19,31,.06)}
+html[data-theme="light"] .wk-frame{box-shadow:0 50px 90px -40px rgba(52,36,120,.45),0 0 0 1px rgba(23,19,31,.06)}
+html[data-theme="light"] .badge-art{filter:drop-shadow(0 20px 30px rgba(52,36,120,.3))}
+html[data-theme="light"] .brand-slot-mark svg{filter:drop-shadow(0 20px 30px rgba(52,36,120,.3))}
+html[data-theme="light"] .portrait-frame::after{background:linear-gradient(180deg,transparent 60%,rgba(243,239,248,.35)),linear-gradient(120deg,rgba(162,153,255,.18),transparent 40%)}
+
+/* ---------------------------------------------------------------- paper sections: warm ivory so they still read as panels on the lilac base */
+html[data-theme="light"] .section.light{background:#FCFAF5;box-shadow:0 0 0 1px rgba(23,19,31,.04)}
+html[data-theme="light"] .section.light.b-lilac{background:#DCD6FF}
+html[data-theme="light"] .section.light.b-teal{background:#CDEFEA}
+html[data-theme="light"] .section.light.b-apricot{background:#FFE3C2}
+html[data-theme="light"] .section.light.b-pink{background:#FFDCEB}
+html[data-theme="light"] .tl-row::before{box-shadow:0 0 0 4px var(--ink)}
+html[data-theme="light"] .section.light .tl-row::before{box-shadow:0 0 0 4px #FCFAF5}
+html[data-theme="light"] .section:not(.light) .tl::before{background:rgba(23,19,31,.14)}
+
+/* ---------------------------------------------------------------- Work showcase: the backdrop colours come from site.js (light twins), the stage starts light */
+html[data-theme="light"] .wk{--fg:#17131F;--fg2:#4F4960;--ac:#3B2BC4}
+html[data-theme="light"] .wk-bg{background:#F3EFF8}
+html[data-theme="light"] .wk-frame{background:#ECE6F6}
+html[data-theme="light"] .work-stage{--paper:#17131F;--muted:#4F4960;--lilac:#5B49E6;--ink:#F3EFF8;background:#F3EFF8}
+
+/* ---------------------------------------------------------------- resume page */
+html[data-theme="light"] .rs-bar{background:rgba(243,239,248,.88)}
+html[data-theme="light"] .rs-paper::before,html[data-theme="light"] .rs-paper::after{background:#E4DDF6;box-shadow:0 30px 60px -30px rgba(52,36,120,.3)}
+html[data-theme="light"] .rs-sheet{box-shadow:0 60px 100px -40px rgba(52,36,120,.35),0 0 0 1px rgba(23,19,31,.06)}
+
+/* ---------------------------------------------------------------- Kiva chat: the deep violet panel becomes a soft lavender one */
+html[data-theme="light"] body .nd-panel,html[data-theme="light"] .kp .side{background:#F7F4FF!important;color:#17131F;box-shadow:0 30px 80px -24px rgba(52,36,120,.4),inset 0 0 0 1px rgba(91,73,230,.18)!important}
+html[data-theme="light"] body .nd-panel,html[data-theme="light"] .kp #talk{--nk-k-bg:#E9E4FB;--nk-k-fg:#17131F;--nk-u-bg:#5B49E6;--nk-u-fg:#FFFFFF;--nk-chip-bd:rgba(91,73,230,.35);--nk-chip-hv:rgba(91,73,230,.1);--nk-line:rgba(23,19,31,.1);--nk-in-bg:#FFFFFF}
+html[data-theme="light"] body .nd-panel .nd-head,html[data-theme="light"] body .nd-panel .nd-foot{border-color:rgba(23,19,31,.1)}
+html[data-theme="light"] body .nd-panel .nd-title{color:#17131F}
+html[data-theme="light"] body .nd-panel .nd-head p{color:#4F4960}
+html[data-theme="light"] body .nd-panel .nd-x{background:rgba(23,19,31,.06);color:#17131F}
+html[data-theme="light"] body .nd-panel .nd-x:hover{background:rgba(23,19,31,.12)}
+html[data-theme="light"] body .nd-panel .nd-foot a,html[data-theme="light"] body .nd-panel .nd-foot button{color:#17131F;text-decoration-color:rgba(23,19,31,.35)}
+html[data-theme="light"] body .nd-panel .nd-foot a:hover,html[data-theme="light"] body .nd-panel .nd-foot button:hover{text-decoration-color:#17131F}
+html[data-theme="light"] body .nd-panel input,html[data-theme="light"] .kp #talk input{color:#17131F}
+html[data-theme="light"] body .nd-panel input::placeholder,html[data-theme="light"] .kp #talk input::placeholder{color:#6A6480}
+html[data-theme="light"] .kp{--ink-2:#ECE6F6;--ink-3:#FBF9FE;--line:rgba(23,19,31,.13)}
+html[data-theme="light"] .kp .card{background:linear-gradient(160deg,#FFFFFF,#ECE6F6);box-shadow:inset 0 0 0 1.5px var(--line),0 12px 28px -12px rgba(52,36,120,.3)}
+html[data-theme="light"] .kp .stage::after{background:radial-gradient(closest-side,rgba(52,36,120,.22),transparent)}
+html[data-theme="light"] .kp .lead,html[data-theme="light"] .kp .about p{color:#3A3450}
+html[data-theme="light"] .nk-ph{background:rgba(91,73,230,.1);color:#3B2BC4;box-shadow:inset 0 0 0 1px rgba(91,73,230,.35)}
+html[data-theme="light"] .menu-open .site-header,html[data-theme="light"] .menu-open .brand{color:#17131F;--line:rgba(23,19,31,.22)}
+/* things that sit on fixed dark artwork keep their dark-mode colours */
+html[data-theme="light"] :is(.orbit,.brand-art,.snap-back){--paper:#F4F1EA;--muted:#ABA6B8;--ink:#121019;--lilac:#A299FF;--line:rgba(244,241,234,.12)}
+html[data-theme="light"] .orbit span{color:#F4F1EA}
