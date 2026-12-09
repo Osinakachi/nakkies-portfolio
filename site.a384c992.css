@@ -1360,3 +1360,20 @@ body .nd-panel input::placeholder,.kp #talk input::placeholder{color:#8F89A0}
 /* nine nav items need room: below 1200px they move into the menu */
 .site-header .brand{flex:none}
 @media (min-width:992px) and (max-width:1199px){.nav-links{display:none}.menu-btn{display:block}.site-header .nk-sound{margin-left:auto}}
+
+/* ===== Hero layout (desktop): text block sits higher, buttons stack under the intro on the left,
+   globe's right margin equals the text's left margin ===== */
+@media (min-width:992px){
+  .hero{justify-content:center;padding-top:clamp(150px,20vh,210px);padding-bottom:clamp(3rem,9vh,6.5rem)}
+  .hero-line{display:block;max-width:44%;margin-top:0}
+  .hero-line .hero-sub{max-width:46ch}
+  .hero-line>div{margin-top:clamp(1.6rem,3.4vh,2.4rem)}
+  .hero-sub,.hero-ctas,.hero-proof{max-width:none}
+  .hero-stage{justify-items:end;padding-right:calc(max(0px,(100% - var(--max)) / 2) + var(--gutter))}
+}
+/* less dead air between the last project and the Go Portal button */
+.wk{padding-bottom:0}
+.wk+.center-cta{margin-top:clamp(1rem,3vw,2.5rem)}
+/* bigger hub so its words breathe */
+@media (min-width:1200px){.caps2{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);column-gap:clamp(3.8rem,5.8vw,6.6rem)}.caps2-mid{width:100%;padding:clamp(2.4rem,3.4vw,3.6rem)}.caps2-mid p:not(.caps2-label){font-size:clamp(.86rem,.95vw,.95rem);line-height:1.5}}
+@media (min-width:1200px){.caps2-col[data-side="brand"] .art-identity::before{font-size:clamp(2.8rem,3.6vw,4.4rem);margin-right:.7rem}.caps2-col[data-side="brand"] .art-identity i{width:clamp(28px,2.4vw,44px);height:clamp(28px,2.4vw,44px)}.caps2-col[data-side="brand"] .cap2-art{gap:.45rem;padding-inline:.6rem}}
