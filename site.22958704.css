@@ -1378,6 +1378,16 @@ body .nd-panel input::placeholder,.kp #talk input::placeholder{color:#8F89A0}
 @media (min-width:1200px){.caps2{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);column-gap:clamp(3.8rem,5.8vw,6.6rem)}.caps2-mid{width:100%;padding:clamp(2.4rem,3.4vw,3.6rem)}.caps2-mid p:not(.caps2-label){font-size:clamp(.86rem,.95vw,.95rem);line-height:1.5}}
 @media (min-width:1200px){.caps2-col[data-side="brand"] .art-identity::before{font-size:clamp(2.8rem,3.6vw,4.4rem);margin-right:.7rem}.caps2-col[data-side="brand"] .art-identity i{width:clamp(28px,2.4vw,44px);height:clamp(28px,2.4vw,44px)}.caps2-col[data-side="brand"] .cap2-art{gap:.45rem;padding-inline:.6rem}}
 
+body{transition:background-color .45s var(--ease)}
+/* About hero: text sits level with the portrait, extra paragraph and signature */
+@media (min-width:992px){.about-hero{align-items:center}}
+.about-more{max-width:40rem;margin-top:1.2rem;color:var(--fg2,rgba(244,241,234,.72));font-size:clamp(1rem,1.1vw,1.12rem);line-height:1.65}
+.sig{margin:1.6rem 0 0;color:var(--paper,#F4F1EA);line-height:0}
+.sig svg{display:block;height:clamp(84px,8.2vw,120px);width:auto;max-width:100%;overflow:visible}
+.js .sig[data-reveal] svg{clip-path:inset(-10% 100% -10% 0);transition:clip-path 1.8s cubic-bezier(.45,.05,.25,1) .5s}
+.js .sig[data-reveal].in svg{clip-path:inset(-10% -2% -10% 0)}
+@media (prefers-reduced-motion:reduce){.js .sig[data-reveal] svg{clip-path:none;transition:none}}
+
 /* =====================================================================
    Light mode. Dark stays the default; html[data-theme="light"] is set by init.js
    before first paint when the visitor picks light with the header toggle.
@@ -1529,3 +1539,4 @@ html[data-theme="light"] .menu-open .site-header,html[data-theme="light"] .menu-
 /* things that sit on fixed dark artwork keep their dark-mode colours */
 html[data-theme="light"] :is(.orbit,.brand-art,.snap-back){--paper:#F4F1EA;--muted:#ABA6B8;--ink:#121019;--lilac:#A299FF;--line:rgba(244,241,234,.12)}
 html[data-theme="light"] .orbit span{color:#F4F1EA}
+html[data-theme="light"] .about-more{color:#3A3450}

@@ -392,7 +392,7 @@
   if (moodEls.length) {
     var mio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { moodNow = e.target.getAttribute('data-bg'); paintMood(); } });
-    }, { rootMargin: '-48% 0px -48% 0px' });
+    }, { rootMargin: '-70% 0px -29.5% 0px' }); /* flip when the next section is 30% into view, so its text never sits on the old colour */
     moodEls.forEach(function (el) { mio.observe(el); });
   }
   w.addEventListener('nk-theme', paintMood);
