@@ -8,6 +8,7 @@ The source (content JSON files, `build.py`, `style.css`, docs) is kept outside t
 - `*.html`: the pages (home, work, services, about, contact, 404, policy pages, Moneris case studies)
 - `site.<hash>.css`, `site.<hash>.js`, `init.js`: the design and every interaction
 - `*.woff2`: fonts. Images, logos (`logo*.svg`, `badge.svg`) and icons sit alongside
+- `sound.js` and `snd-*.mp3`: the site's sound (off until a visitor turns it on with the header button). Source and masters are in the project's `brand/sound/` folder; to keep it after a rebuild, see that folder's README
 - `_worker.js`: the Cloudflare worker (security headers, redirects from old addresses, contact form at `/api/contact`)
 - `wrangler.jsonc` and `assetsignore.txt`: Cloudflare settings. Keep them
 
