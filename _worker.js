@@ -109,7 +109,12 @@ async function sendMail(env, { subject, text, replyTo }) {
       text
     })
   });
-  if (!res.ok) throw new Error(`Mail provider error ${res.status}`);
+  if (!res.ok) {
+    // Resend explains failures in the body (for example: test sender can only mail the account owner).
+    let detail = '';
+    try { detail = (await res.json()).message || ''; } catch {}
+    throw new Error(`Mail provider error ${res.status}${detail ? `: ${detail}` : ''}`);
+  }
 }
 
 async function handleContact(request, env) {
