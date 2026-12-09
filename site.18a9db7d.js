@@ -610,32 +610,36 @@
     var svg = $('.caps2-lines', box), mid = $('.caps2-mid', box), chip = $('.caps2-chip', box);
     var cards = $$('.cap2', box), paths = [];
     var NS = 'http://www.w3.org/2000/svg';
+    var flows = [], nodes = [];
     var build = function () {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      paths = [];
+      paths = []; flows = []; nodes = [];
       if (w.innerWidth < 992) return;
       var b = box.getBoundingClientRect(), m = mid.getBoundingClientRect();
-      var mx = m.left - b.left + m.width / 2, my = m.top - b.top + m.height / 2, r = m.width / 2;
-      cards.forEach(function (c) {
+      var mx = m.left - b.left + m.width / 2, my = m.top - b.top + m.height / 2, r = m.width / 2 + 2;
+      var mk = function (tag, attrs) { var e = d.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+      cards.forEach(function (c, i) {
         var cr = c.getBoundingClientRect(), left = cr.left < m.left;
         var x1 = (left ? cr.right : cr.left) - b.left, y1 = cr.top - b.top + cr.height / 2;
-        var dy = Math.max(-r * .8, Math.min(r * .8, y1 - my));
+        var dy = Math.max(-r * .72, Math.min(r * .72, (y1 - my) * .8));
         var x2 = mx + (left ? -1 : 1) * Math.sqrt(r * r - dy * dy), y2 = my + dy;
-        var cx = (x1 + x2) / 2;
-        var p = d.createElementNS(NS, 'path');
-        p.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C' + cx + ' ' + y1 + ' ' + cx + ' ' + y2 + ' ' + x2 + ' ' + y2);
-        svg.appendChild(p); paths.push(p);
+        var cx = (x1 + x2) / 2, dd = 'M' + x1 + ' ' + y1 + ' C' + cx + ' ' + y1 + ' ' + cx + ' ' + y2 + ' ' + x2 + ' ' + y2;
+        var side = left ? 'p' : 'b', st = 'animation-delay:' + (-i * .9) + 's;transition-delay:' + (i * .09) + 's';
+        paths.push(mk('path', { d: dd, pathLength: 1, 'class': 'trk', style: 'transition-delay:' + (i * .09) + 's' }));
+        flows.push(mk('path', { d: dd, pathLength: 1, 'class': 'flow ' + side, style: st }));
+        nodes.push([mk('circle', { cx: x1, cy: y1, r: 4, 'class': 'nd ' + side }), mk('circle', { cx: x2, cy: y2, r: 4, 'class': 'nd ' + side })]);
       });
     };
     var clear = function () {
       box.removeAttribute('data-active');
       cards.forEach(function (c) { c.classList.remove('is-on'); });
-      paths.forEach(function (p) { p.classList.remove('on'); });
+      paths.concat(flows).forEach(function (p) { p.classList.remove('on'); });
+      nodes.forEach(function (n) { n[0].classList.remove('on'); n[1].classList.remove('on'); });
     };
     var on = function (c) {
       var i = cards.indexOf(c), side = c.closest('[data-side]').getAttribute('data-side');
       clear(); box.setAttribute('data-active', side); c.classList.add('is-on');
-      if (paths[i]) paths[i].classList.add('on');
+      if (paths[i]) { paths[i].classList.add('on'); flows[i].classList.add('on'); nodes[i][0].classList.add('on'); nodes[i][1].classList.add('on'); }
       if (chip) chip.textContent = c.getAttribute('data-cap');
     };
     cards.forEach(function (c) {
@@ -647,6 +651,10 @@
     box.addEventListener('focusout', function (e) { if (!box.contains(e.relatedTarget)) clear(); });
     build(); w.addEventListener('resize', build); w.addEventListener('load', build);
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(build);
+    if ('IntersectionObserver' in w) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { build(); svg.getBoundingClientRect(); box.classList.add('is-drawn'); io.disconnect(); setTimeout(build, 1400); } }); }, { threshold: .25 });
+      io.observe(box);
+    } else box.classList.add('is-drawn');
     if (!reduce) {
       var tick = false;
       w.addEventListener('scroll', function () {
@@ -659,6 +667,38 @@
       }, { passive: true });
     }
   })();
+
+  /* ------------------------------------------------------------ the road so far */
+  $$('[data-tl]').forEach(function (tl) {
+    var rows = $$('.tl-row', tl), sec = tl.closest('section');
+    var yr = sec && $('.tl-year', sec), ys = yr && $('span', yr), key = sec && $('.tl-key', sec);
+    var cur = -1, tick = false;
+    tl.classList.add('is-live');
+    var set = function (i) {
+      if (i === cur) return; cur = i;
+      rows.forEach(function (r, k) { r.classList.toggle('is-on', k === i); });
+      var r = rows[i], lane = r.getAttribute('data-lane');
+      if (key) key.setAttribute('data-on', lane);
+      if (yr) {
+        yr.style.setProperty('--yc', getComputedStyle(r).getPropertyValue('--cd') || '');
+        var v = r.getAttribute('data-year');
+        if (ys.textContent === v) return;
+        if (reduce) { ys.textContent = v; return; }
+        yr.classList.add('out');
+        setTimeout(function () { ys.textContent = v; yr.classList.remove('out'); yr.classList.add('in'); ys.getBoundingClientRect(); yr.classList.remove('in'); }, 200);
+      }
+    };
+    var upd = function () {
+      tick = false;
+      var vh = w.innerHeight, mark = vh * .45, b = tl.getBoundingClientRect();
+      tl.style.setProperty('--tp', Math.max(0, Math.min(1, (mark - b.top) / Math.max(1, b.height))).toFixed(4));
+      var best = 0, bd = 1e9;
+      rows.forEach(function (r, k) { var q = r.getBoundingClientRect(), dd = Math.abs(q.top + Math.min(q.height, 160) / 2 - mark); if (dd < bd) { bd = dd; best = k; } });
+      set(best);
+    };
+    w.addEventListener('scroll', function () { if (!tick) { tick = true; raf(upd); } }, { passive: true });
+    w.addEventListener('resize', upd); upd();
+  });
 
   runLoader();
 })();
