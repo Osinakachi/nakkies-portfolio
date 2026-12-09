@@ -1346,3 +1346,8 @@ body .nd-panel input,.kp #talk input{color:#F4F1EA}
 body .nd-panel input::placeholder,.kp #talk input::placeholder{color:#8F89A0}
 /* phone: the two door buttons stack full width so long labels never overflow */
 @media (max-width:519px){.hero-ctas.way-ctas{flex-direction:column;align-items:stretch}.hero-ctas.way-ctas .btn{width:100%}}
+/* Work showcase: clear air between the card, the big name and the story */
+.wk-name{margin-top:clamp(1.4rem,3.2vw,3rem);line-height:1}
+.wk-meta{margin-top:clamp(1.8rem,3.6vw,3rem)}
+.wk-kind{margin-bottom:.7rem}.wk-title{margin-bottom:.75rem;line-height:1.18}.wk-hook{line-height:1.6}
+@media (max-width:767px){.wk-name{margin-top:clamp(1.2rem,5vw,1.8rem)}.wk-meta{margin-top:1.4rem}}
