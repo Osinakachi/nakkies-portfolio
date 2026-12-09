@@ -267,6 +267,8 @@
       if (wr.bottom < -50 || wr.top > vh + 50) return;
       /* colour stops: the section start, each project's image centre, the section end */
       var ims = wkItems.map(function (it) { return it.firstElementChild.getBoundingClientRect(); });
+      var wEl = wk.querySelector('.wk-word'), wB = wEl ? wEl.getBoundingClientRect().bottom : vh * 0.2;
+      var dts = wkItems.map(function (it) { var d = it.querySelector('.wk-desc'); return d ? d.getBoundingClientRect().top : 0; });
       var stops = [wr.top + vh * 0.35];
       ims.forEach(function (im) { stops.push(im.top + im.height / 2); });
       stops.push(wr.bottom - vh * 0.35);
@@ -288,12 +290,15 @@
         /* dd: -1 when the image centre is at the bottom edge, 0 when centred, +1 at the top edge. A flat zone keeps the text still for reading */
         var dd = ((vh - (im.top + im.height / 2)) / vh) * 2 - 1;
         dd = Math.max(-1.3, Math.min(1.3, dd));
-        var a = Math.max(0, Math.abs(dd) - 0.3) / 0.7, e = (dd < 0 ? -1 : 1) * a * a;
+        /* entering: fly in as before. Leaving: hold the text much longer (it sits below the image), then fade gently */
+        /* leaving is keyed to the text itself: it stays fully readable (and the link clickable) until the story reaches the big WORK word, then fades before it can slide behind it */
+        var a = dd < 0 ? Math.max(0, -dd - 0.3) / 0.7 : Math.min(1, Math.max(0, (wB + vh * 0.06 - dts[i]) / (vh * 0.16))), e = (dd < 0 ? -1 : 1) * a * a;
+        var fo = dd < 0 ? 2.4 : 1.15;
         var span = vw < 768 ? 0.75 : 0.6;
         it.style.setProperty('--nx', (-e * vw * span).toFixed(1) + 'px');
         it.style.setProperty('--dx', (e * vw * 0.25).toFixed(1) + 'px');
         it.style.setProperty('--gx', (-e * vw * 0.25).toFixed(1) + 'px');
-        it.style.setProperty('--do', Math.max(0, 1 - a * 2.4).toFixed(3));
+        it.style.setProperty('--do', Math.max(0, 1 - a * fo).toFixed(3));
         it.style.setProperty('--no', Math.max(0, 1 - a * 1.7).toFixed(3));
         it.style.setProperty('--s', (0.9 + 0.1 * sm(1 - Math.abs(dd))).toFixed(4));
       });
@@ -381,7 +386,7 @@
   if (moodEls.length) {
     var mio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) body.style.backgroundColor = e.target.getAttribute('data-bg'); });
-    }, { rootMargin: '-48% 0px -48% 0px' });
+    }, { rootMargin: '-70% 0px -29.5% 0px' }); /* flip when the next section is 30% into view, so its text never sits on the old colour */
     moodEls.forEach(function (el) { mio.observe(el); });
   }
 
