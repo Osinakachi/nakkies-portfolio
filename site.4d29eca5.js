@@ -220,52 +220,44 @@
   if (!root.classList.contains('is-loading')) kick();
 
 
-  /* ------------------------------------------------------------ work: one backdrop whose colour glides while projects pass over it */
+  /* ------------------------------------------------------------ work: pinned stage. The card frame stays put; the backdrop colour and the card's contents are driven by one progress value */
   var wl = $('.work-list'), stage = wl && $('.work-stage', wl), wcards = wl ? $$('.work-card', wl) : [];
   if (wl && stage && wcards.length) {
     var cols = wl.getAttribute('data-colors').split(','), N = wcards.length;
     var rgb = function (h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; };
     var crgb = cols.map(rgb);
+    var mix = function (a, b, t) { return a.map(function (v, n) { return Math.round(v + (b[n] - v) * t); }); };
+    var ss = function (t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    var FG = [[244, 241, 234], [23, 19, 31]], MU = [[171, 166, 184], [90, 84, 104]], AC = [[162, 153, 255], [91, 73, 230]], INK = [[18, 16, 25], [244, 241, 234]];
+    var css = function (c) { return 'rgb(' + c.join(',') + ')'; };
     var drawWork = function () {
       var r = wl.getBoundingClientRect(), vh = w.innerHeight, span = r.height - vh;
       var u = Math.max(0, Math.min(1, -r.top / span));
+      /* backdrop: colour keyframes at the start, at each project's centre, and at the end */
       var keys = [0]; for (var i = 0; i < N; i++) keys.push((i + 0.5) / N); keys.push(1);
       var k = 0; while (k < keys.length - 2 && u > keys[k + 1]) k++;
-      var f = (u - keys[k]) / (keys[k + 1] - keys[k]); f = f * f * (3 - 2 * f);
-      var c = crgb[k].map(function (v, n) { return Math.round(v + (crgb[k + 1][n] - v) * f); });
-      stage.style.backgroundColor = 'rgb(' + c.join(',') + ')';
+      var c = mix(crgb[k], crgb[k + 1], ss((u - keys[k]) / (keys[k + 1] - keys[k])));
+      stage.style.backgroundColor = css(c);
+      /* text colour follows the backdrop, so contrast holds through every mix */
+      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255, t = ss((lum - 0.32) / 0.28);
+      stage.style.setProperty('--paper', css(mix(FG[0], FG[1], t)));
+      stage.style.setProperty('--muted', css(mix(MU[0], MU[1], t)));
+      stage.style.setProperty('--lilac', css(mix(AC[0], AC[1], t)));
+      stage.style.setProperty('--ink', css(mix(INK[0], INK[1], t)));
+      /* contents: a position along the projects, held near each one, blended in between. Weights always sum to 1, so there is never an empty frame */
+      var pos = u * N - 0.5, fl = Math.floor(pos), fr = pos - fl;
+      var p2 = fl + ss((fr - 0.4) / 0.2);
       wcards.forEach(function (card, i) {
-        var d = u - (i + 0.5) / N; if ((i === 0 && d < 0) || (i === N - 1 && d > 0)) d = 0; var o = Math.max(0, Math.min(1, (0.5 / N - Math.abs(d)) / (0.18 / N)));
-        card.style.opacity = o.toFixed(3);
-        card.style.transform = 'translateY(' + (d * N * -70).toFixed(1) + 'px)';
-        card.classList.toggle('is-active', o > 0.6);
+        var d = i - p2, o = Math.max(0, 1 - Math.abs(d));
+        if (i === 0 && p2 < 0) o = 1; if (i === N - 1 && p2 > N - 1) o = 1;
+        card.style.setProperty('--o', o.toFixed(3));
+        card.style.setProperty('--d', Math.max(-1, Math.min(1, d)).toFixed(3));
+        card.classList.toggle('is-active', o > 0.5);
       });
     };
     var wt = false;
     w.addEventListener('scroll', function () { if (!wt) { wt = true; raf(function () { wt = false; drawWork(); }); } }, { passive: true });
     w.addEventListener('resize', drawWork); drawWork();
-  }
-
-  /* ------------------------------------------------------------ résumé page: sheet tilt and reading progress */
-  var rsSheet = $('[data-tilt-sheet]'), rsBar = $('.rs-progress');
-  if (rsSheet && !(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) && w.matchMedia('(pointer: fine)').matches) {
-    var rsPend = false;
-    d.addEventListener('pointermove', function (e) {
-      if (rsPend) return; rsPend = true;
-      raf(function () {
-        rsPend = false; var r = rsSheet.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > w.innerHeight) return;
-        var x = (e.clientX - (r.left + r.width / 2)) / w.innerWidth, y = (e.clientY - w.innerHeight / 2) / w.innerHeight;
-        rsSheet.style.setProperty('--sy', (x * 3).toFixed(2) + 'deg'); rsSheet.style.setProperty('--sx', (-y * 2).toFixed(2) + 'deg');
-      });
-    }, { passive: true });
-  }
-  if (rsSheet && rsBar) {
-    var rsT = false, setRp = function () {
-      rsT = false; var r = rsSheet.getBoundingClientRect(), h = r.height - w.innerHeight * 0.5;
-      rsBar.style.setProperty('--rp', Math.max(0, Math.min(1, -r.top / h)).toFixed(3));
-    };
-    w.addEventListener('scroll', function () { if (!rsT) { rsT = true; raf(setRp); } }, { passive: true }); setRp();
   }
 
   /* ------------------------------------------------------------ living type: scroll-linked weight, cursor proximity, scroll skew */
@@ -499,9 +491,6 @@
   if (K && K.LINES) {
     var L = K.LINES, met = null;
     try { met = localStorage.getItem('nk-kiva-met'); localStorage.setItem('nk-kiva-met', '1'); } catch (e) { }
-    var KL = w.KIVA_LINES || {};
-    Object.keys(KL).forEach(function (k) { L[k] = KL[k]; });
-    if (met && KL.back) L.hello = KL.back;
     if (/\/moneris-/.test(location.pathname)) L.hello = L.back = ["I'll step aside so you can read."];
     if (d.querySelector('.nf-num')) L.hello = L.back = ["This page doesn't exist. Let's get you back."];
   }
