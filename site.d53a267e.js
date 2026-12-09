@@ -48,6 +48,7 @@
     this.draw = function () {
       var dpr = Math.min(w.devicePixelRatio || 1, 2);
       var W = canvas.clientWidth, H = canvas.clientHeight;
+      if (W < 8 || H < 8) return { R: 0, cy1: 1, sy1: 0, cx1: 1, sx1: 0 };
       if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -220,44 +221,80 @@
   if (!root.classList.contains('is-loading')) kick();
 
 
-  /* ------------------------------------------------------------ work: pinned stage. The card frame stays put; the backdrop colour and the card's contents are driven by one progress value */
-  var wl = $('.work-list'), stage = wl && $('.work-stage', wl), wcards = wl ? $$('.work-card', wl) : [];
-  if (wl && stage && wcards.length) {
-    var cols = wl.getAttribute('data-colors').split(','), N = wcards.length;
-    var rgb = function (h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; };
-    var crgb = cols.map(rgb);
-    var mix = function (a, b, t) { return a.map(function (v, n) { return Math.round(v + (b[n] - v) * t); }); };
-    var ss = function (t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-    var FG = [[244, 241, 234], [23, 19, 31]], MU = [[171, 166, 184], [90, 84, 104]], AC = [[162, 153, 255], [91, 73, 230]], INK = [[18, 16, 25], [244, 241, 234]];
-    var css = function (c) { return 'rgb(' + c.join(',') + ')'; };
-    var drawWork = function () {
-      var r = wl.getBoundingClientRect(), vh = w.innerHeight, span = r.height - vh;
-      var u = Math.max(0, Math.min(1, -r.top / span));
-      /* backdrop: colour keyframes at the start, at each project's centre, and at the end */
-      var keys = [0]; for (var i = 0; i < N; i++) keys.push((i + 0.5) / N); keys.push(1);
-      var k = 0; while (k < keys.length - 2 && u > keys[k + 1]) k++;
-      var c = mix(crgb[k], crgb[k + 1], ss((u - keys[k]) / (keys[k + 1] - keys[k])));
-      stage.style.backgroundColor = css(c);
-      /* text colour follows the backdrop, so contrast holds through every mix */
-      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255, t = ss((lum - 0.32) / 0.28);
-      stage.style.setProperty('--paper', css(mix(FG[0], FG[1], t)));
-      stage.style.setProperty('--muted', css(mix(MU[0], MU[1], t)));
-      stage.style.setProperty('--lilac', css(mix(AC[0], AC[1], t)));
-      stage.style.setProperty('--ink', css(mix(INK[0], INK[1], t)));
-      /* contents: a position along the projects, held near each one, blended in between. Weights always sum to 1, so there is never an empty frame */
-      var pos = u * N - 0.5, fl = Math.floor(pos), fr = pos - fl;
-      var p2 = fl + ss((fr - 0.4) / 0.2);
-      wcards.forEach(function (card, i) {
-        var d = i - p2, o = Math.max(0, 1 - Math.abs(d));
-        if (i === 0 && p2 < 0) o = 1; if (i === N - 1 && p2 > N - 1) o = 1;
-        card.style.setProperty('--o', o.toFixed(3));
-        card.style.setProperty('--d', Math.max(-1, Math.min(1, d)).toFixed(3));
-        card.classList.toggle('is-active', o > 0.5);
+  /* ------------------------------------------------------------ Let's talk: the stacked lines open from the bottom up as the footer comes into view */
+  var talk = $('.talk'), trows = talk ? $$('.talk-row', talk).reverse() : [];
+  if (talk && trows.length) {
+    var TGT = [1, 0.66, 0.42, 0.24];
+    var tsm = function (t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    if (d.documentElement.classList.contains('reduce')) { trows.forEach(function (r, i) { r.style.setProperty('--h', TGT[i] || 0.2); }); }
+    else {
+      var lastP = -1;
+      var drawTalk = function () {
+        var r = talk.getBoundingClientRect(), vh = w.innerHeight;
+        if (r.top > vh || r.bottom < 0) return;
+        var p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.75)));
+        if (Math.abs(p - lastP) < 0.002) return; lastP = p;
+        trows.forEach(function (row, i) {
+          var f = i === 0 ? 0.55 + 0.45 * tsm(p / 0.35) : tsm((p - 0.12 - i * 0.14) / 0.42);
+          row.style.setProperty('--h', ((TGT[i] || 0.2) * f).toFixed(4));
+        });
+      };
+      trows.forEach(function (row, i) { row.style.setProperty('--h', i === 0 ? '0.55' : '0'); });
+      w.addEventListener('scroll', function () { raf(drawTalk); }, { passive: true });
+      w.addEventListener('resize', function () { lastP = -1; drawTalk(); }); drawTalk();
+    }
+  }
+  /* ------------------------------------------------------------ work showcase: the backdrop holds still with a giant word while its colour glides between
+     projects. Each image box rides up with the page; the project name flies in from the right and the story from the left, settling while the project is centred */
+  var wk = $('.wk'), wkBg = wk && $('.wk-bg', wk), wkItems = wk ? $$('.wk-item', wk) : [];
+  if (wk && wkBg && wkItems.length) {
+    var hex = function (h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; };
+    var wcols = wk.getAttribute('data-colors').split(',').map(hex);
+    var mixc = function (a, b, t) { return a.map(function (v, n) { return Math.round(v + (b[n] - v) * t); }); };
+    var sm = function (t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    var rgbs = function (c) { return 'rgb(' + c.join(',') + ')'; };
+    var FGs = [[244, 241, 234], [23, 19, 31]], FG2s = [[171, 166, 184], [46, 40, 64]], ACs = [[162, 153, 255], [59, 43, 196]];
+    var wkReduce = d.documentElement.classList.contains('reduce');
+    var lastC = '';
+    var drawWk = function () {
+      var vh = w.innerHeight, vw = w.innerWidth, mid = vh / 2, wr = wk.getBoundingClientRect();
+      if (wr.bottom < -50 || wr.top > vh + 50) return;
+      /* colour stops: the section start, each project's image centre, the section end */
+      var ims = wkItems.map(function (it) { return it.firstElementChild.getBoundingClientRect(); });
+      var stops = [wr.top + vh * 0.35];
+      ims.forEach(function (im) { stops.push(im.top + im.height / 2); });
+      stops.push(wr.bottom - vh * 0.35);
+      var k = 0; while (k < stops.length - 2 && mid > stops[k + 1]) k++;
+      var t = mid <= stops[0] ? 0 : sm(sm((mid - stops[k]) / Math.max(1, stops[k + 1] - stops[k])));
+      var c = mixc(wcols[k], wcols[Math.min(k + 1, wcols.length - 1)], t), key = c.join(',');
+      if (key !== lastC) {
+        lastC = key;
+        wkBg.style.backgroundColor = rgbs(c); wk.style.setProperty('--wk-bg', rgbs(c));
+        var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255, f = sm((lum - 0.36) / 0.2);
+        wk.style.setProperty('--fg', rgbs(mixc(FGs[0], FGs[1], f)));
+        wk.style.setProperty('--fg2', rgbs(mixc(FG2s[0], FG2s[1], f)));
+        wk.style.setProperty('--ac', rgbs(mixc(ACs[0], ACs[1], f)));
+      }
+      if (wkReduce) return;
+      wkItems.forEach(function (it, i) {
+        var im = ims[i];
+        if (im.bottom < -vh * 0.6 || im.top > vh * 1.6) return;
+        /* dd: -1 when the image centre is at the bottom edge, 0 when centred, +1 at the top edge. A flat zone keeps the text still for reading */
+        var dd = ((vh - (im.top + im.height / 2)) / vh) * 2 - 1;
+        dd = Math.max(-1.3, Math.min(1.3, dd));
+        var a = Math.max(0, Math.abs(dd) - 0.25) / 0.75, e = (dd < 0 ? -1 : 1) * a * a;
+        var span = vw < 768 ? 0.75 : 0.6;
+        it.style.setProperty('--nx', (-e * vw * span).toFixed(1) + 'px');
+        it.style.setProperty('--dx', (e * vw * 0.25).toFixed(1) + 'px');
+        it.style.setProperty('--gx', (-e * vw * 0.25).toFixed(1) + 'px');
+        it.style.setProperty('--do', Math.max(0, 1 - a * 1.3).toFixed(3));
+        it.style.setProperty('--no', Math.max(0, 1 - a * a * 0.9).toFixed(3));
+        it.style.setProperty('--s', (0.9 + 0.1 * sm(1 - Math.abs(dd))).toFixed(4));
       });
     };
-    var wt = false;
-    w.addEventListener('scroll', function () { if (!wt) { wt = true; raf(function () { wt = false; drawWork(); }); } }, { passive: true });
-    w.addEventListener('resize', drawWork); drawWork();
+    var wkT = false;
+    w.addEventListener('scroll', function () { if (!wkT) { wkT = true; raf(function () { wkT = false; drawWk(); }); } }, { passive: true });
+    w.addEventListener('resize', function () { lastC = ''; drawWk(); }); drawWk();
   }
 
   /* ------------------------------------------------------------ living type: scroll-linked weight, cursor proximity, scroll skew */
@@ -434,6 +471,25 @@
     });
   }
 
+  /* ------------------------------------------------------------ cards answer the pointer: a soft light follows it, and the showcase frames lean toward it */
+  if (w.matchMedia('(hover: hover) and (pointer: fine)').matches && !d.documentElement.classList.contains('reduce')) {
+    $$('.what>li, .cap2, .quote-card, .brand-card, .notes>li, .tl-row, .nk-next').forEach(function (c) {
+      c.classList.add('has-spot');
+      c.addEventListener('pointermove', function (e) {
+        var r = c.getBoundingClientRect();
+        c.style.setProperty('--sx', (e.clientX - r.left).toFixed(0) + 'px');
+        c.style.setProperty('--sy', (e.clientY - r.top).toFixed(0) + 'px');
+      });
+    });
+    $$('.wk-item').forEach(function (it) {
+      var f = $('.wk-frame', it);
+      it.addEventListener('pointermove', function (e) {
+        var r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        f.style.transform = 'perspective(1200px) rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 5).toFixed(2) + 'deg)';
+      });
+      it.addEventListener('pointerleave', function () { f.style.transform = ''; });
+    });
+  }
   /* ------------------------------------------------------------ count up */
   var cio = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
