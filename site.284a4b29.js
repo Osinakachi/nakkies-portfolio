@@ -54,21 +54,24 @@
       ctx.clearRect(0, 0, W, H);
       self.t += 1;
       var R = Math.min(W, H) * 0.4, cx = W / 2, cy = H / 2;
+      var L = d.documentElement.getAttribute('data-theme') === 'light';
       var m = { R: R, cy1: Math.cos(self.rotY), sy1: Math.sin(self.rotY), cx1: Math.cos(self.rotX), sx1: Math.sin(self.rotX) };
       /* atmosphere */
       var g = ctx.createRadialGradient(cx, cy, R * .92, cx, cy, R * 1.28);
-      g.addColorStop(0, 'rgba(162,153,255,.38)'); g.addColorStop(.35, 'rgba(120,110,255,.12)'); g.addColorStop(1, 'rgba(18,16,25,0)');
+      if (L) { g.addColorStop(0, 'rgba(122,108,240,.30)'); g.addColorStop(.35, 'rgba(162,153,255,.14)'); g.addColorStop(1, 'rgba(243,239,248,0)'); }
+      else { g.addColorStop(0, 'rgba(162,153,255,.38)'); g.addColorStop(.35, 'rgba(120,110,255,.12)'); g.addColorStop(1, 'rgba(18,16,25,0)'); }
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.28, 0, Math.PI * 2); ctx.fill();
       /* body */
       g = ctx.createRadialGradient(cx - R * .38, cy - R * .42, R * .05, cx, cy, R);
-      g.addColorStop(0, '#3A3170'); g.addColorStop(.45, '#1C1738'); g.addColorStop(.85, '#100D1E'); g.addColorStop(1, '#0B0915');
+      if (L) { g.addColorStop(0, '#FFFFFF'); g.addColorStop(.45, '#F1EDFF'); g.addColorStop(.85, '#DCD5FB'); g.addColorStop(1, '#CBC2F4'); }
+      else { g.addColorStop(0, '#3A3170'); g.addColorStop(.45, '#1C1738'); g.addColorStop(.85, '#100D1E'); g.addColorStop(1, '#0B0915'); }
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
       /* rim light */
       g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
       g.addColorStop(0, 'rgba(201,194,255,.55)'); g.addColorStop(.5, 'rgba(162,153,255,.08)'); g.addColorStop(1, 'rgba(79,209,197,.35)');
       ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R - .6, 0, Math.PI * 2); ctx.stroke();
       /* sea dots */
-      ctx.fillStyle = '#A299FF';
+      ctx.fillStyle = L ? '#5B49E6' : '#A299FF';
       for (var p = 0; p < sea.length; p++) {
         var q = proj(sea[p], m); if (q[2] < 0) continue;
         ctx.globalAlpha = .05 + q[2] * .12; ctx.fillRect(cx + q[0] * R - .5, cy + q[1] * R - .5, 1, 1);
@@ -79,7 +82,7 @@
         q = proj(land[p], m); if (q[2] < -0.05) continue;
         var lit = Math.max(0, q[0] * LX + q[1] * LY + q[2] * LZ), a = .18 + q[2] * .35 + lit * .55, sz = ds * (.7 + q[2] * .5);
         ctx.globalAlpha = Math.min(1, a);
-        ctx.fillStyle = lit > .45 ? '#F4F1EA' : lit > .2 ? '#D9D3FF' : '#A299FF';
+        ctx.fillStyle = L ? (lit > .45 ? '#8F82F5' : lit > .2 ? '#5B49E6' : '#3B2BC4') : (lit > .45 ? '#F4F1EA' : lit > .2 ? '#D9D3FF' : '#A299FF');
         ctx.fillRect(cx + q[0] * R - sz / 2, cy + q[1] * R - sz / 2, sz, sz);
       }
       /* specular sheen */
@@ -255,7 +258,8 @@
   var wk = $('.wk'), wkBg = wk && $('.wk-bg', wk), wkItems = wk ? $$('.wk-item', wk) : [];
   if (wk && wkBg && wkItems.length) {
     var hex = function (h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; };
-    var wcols = wk.getAttribute('data-colors').split(',').map(hex);
+    var wTone = function (c) { return w.nkTheme ? w.nkTheme.tone(c) : c; };
+    var wcols = wk.getAttribute('data-colors').split(',').map(function (c) { return hex(wTone(c)); });
     var mixc = function (a, b, t) { return a.map(function (v, n) { return Math.round(v + (b[n] - v) * t); }); };
     var sm = function (t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
     var rgbs = function (c) { return 'rgb(' + c.join(',') + ')'; };
@@ -306,6 +310,7 @@
     var wkT = false;
     w.addEventListener('scroll', function () { if (!wkT) { wkT = true; raf(function () { wkT = false; drawWk(); }); } }, { passive: true });
     w.addEventListener('resize', function () { lastC = ''; drawWk(); }); drawWk();
+    w.addEventListener('nk-theme', function () { wcols = wk.getAttribute('data-colors').split(',').map(function (c) { return hex(wTone(c)); }); lastC = ''; drawWk(); });
   }
 
   /* ------------------------------------------------------------ living type: scroll-linked weight, cursor proximity, scroll skew */
@@ -381,14 +386,16 @@
     });
   });
 
-  /* ------------------------------------------------------------ background colour shifts */
-  var moodEls = $$('[data-bg]');
+  /* ------------------------------------------------------------ background colour shifts (light mode uses each mood's light twin) */
+  var moodEls = $$('[data-bg]'), moodNow = null;
+  var paintMood = function () { if (moodNow) body.style.backgroundColor = w.nkTheme ? w.nkTheme.tone(moodNow) : moodNow; };
   if (moodEls.length) {
     var mio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) body.style.backgroundColor = e.target.getAttribute('data-bg'); });
+      es.forEach(function (e) { if (e.isIntersecting) { moodNow = e.target.getAttribute('data-bg'); paintMood(); } });
     }, { rootMargin: '-70% 0px -29.5% 0px' }); /* flip when the next section is 30% into view, so its text never sits on the old colour */
     moodEls.forEach(function (el) { mio.observe(el); });
   }
+  w.addEventListener('nk-theme', paintMood);
 
   /* ------------------------------------------------------------ statement lights up word by word */
   var stmt = $('[data-words]');
@@ -440,6 +447,7 @@
       ['mouseleave', 'blur'].forEach(function (ev) { o.addEventListener(ev, function () { hovering = false; }); });
     });
     w.addEventListener('resize', function () { if (reduce) frame(); });
+    w.addEventListener('nk-theme', function () { if (reduce && visible) frame(); });
     raf(frame);
   }
 
@@ -707,3 +715,86 @@
 
   runLoader();
 })();
+
+/* =====================================================================
+   Light and dark mode toggle. Dark is the default; the visitor's choice is kept in localStorage.
+   init.js sets data-theme on <html> before first paint, so there is never a flash.
+   This file adds the sun and moon button beside the sound button and handles the switch.
+   ===================================================================== */
+(function (d, w) {
+  'use strict';
+  var h = d.documentElement;
+  if (d.querySelector('.nk-theme')) return;
+  var reduce = h.classList.contains('reduce');
+  var meta = d.querySelector('meta[name="theme-color"]'), metaDark = meta ? meta.getAttribute('content') : '';
+  var get = function () { return h.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
+
+  var btn = d.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nk-theme';
+  btn.setAttribute('data-theme-toggle', '');
+  btn.innerHTML =
+    '<svg class="nk-theme-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<mask id="nk-theme-cut"><rect width="24" height="24" fill="#fff"/><circle class="nk-theme-bite" cx="17" cy="7" r="7" fill="#000"/></mask>' +
+      '<circle class="nk-theme-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#nk-theme-cut)"/>' +
+      '<g class="nk-theme-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+        '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' +
+      '</g>' +
+    '</svg>' +
+    '<span class="nk-theme-tip" aria-hidden="true"></span>';
+  var tip = btn.querySelector('.nk-theme-tip');
+
+  function paint() {
+    var light = get() === 'light';
+    /* the label names what a press does */
+    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+    tip.textContent = light ? 'Dark mode' : 'Light mode';
+    if (meta) meta.setAttribute('content', light ? '#F3EFF8' : metaDark);
+  }
+
+  function apply(next) {
+    h.setAttribute('data-theme', next);
+    try { w.localStorage.setItem('nk-theme', next); } catch (e) {}
+    paint();
+    var ev; try { ev = new CustomEvent('nk-theme', { detail: next }); } catch (e) { ev = d.createEvent('CustomEvent'); ev.initCustomEvent('nk-theme', false, false, next); }
+    w.dispatchEvent(ev);
+  }
+
+  btn.addEventListener('click', function () {
+    var next = get() === 'light' ? 'dark' : 'light';
+    if (reduce) { apply(next); return; }
+    /* a soft circle of the new theme opens out from the button; older browsers get a gentle crossfade */
+    if (d.startViewTransition) {
+      var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      var R = Math.hypot(Math.max(x, w.innerWidth - x), Math.max(y, w.innerHeight - y));
+      h.classList.add('nk-vt');
+      var vt = d.startViewTransition(function () { apply(next); });
+      vt.ready.then(function () {
+        h.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 700, easing: 'cubic-bezier(.7,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+      }).catch(function () {});
+      vt.finished.then(function () { h.classList.remove('nk-vt'); }, function () { h.classList.remove('nk-vt'); });
+    } else {
+      h.classList.add('nk-theme-fade');
+      apply(next);
+      setTimeout(function () { h.classList.remove('nk-theme-fade'); }, 700);
+    }
+  });
+
+  /* keep tabs in step: switching in one tab switches the others */
+  w.addEventListener('storage', function (e) {
+    if (e.key === 'nk-theme' && (e.newValue === 'light' || e.newValue === 'dark') && e.newValue !== get()) apply(e.newValue);
+  });
+
+  function mount() {
+    var wrap = d.querySelector('.site-header .wrap');
+    if (wrap) {
+      var before = wrap.querySelector('.nk-sound') || wrap.querySelector('.head-cta') || wrap.querySelector('.menu-btn');
+      wrap.insertBefore(btn, before || null);
+    } else {
+      btn.classList.add('nk-float'); d.body.appendChild(btn);
+    }
+  }
+  paint();
+  mount();
+})(document, window);
