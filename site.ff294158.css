@@ -1021,3 +1021,5 @@ p,li{font-size:max(1em,1rem)}
 .work-media::before{display:block;content:"";position:absolute;left:8%;right:8%;bottom:4%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,36,.5),transparent);opacity:.7;filter:none;z-index:-1;inset:auto 8% 4% 8%}
 .work-card .tags li{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--paper) 28%,transparent)}
 .work-card .work-num::after{background:color-mix(in srgb,var(--paper) 22%,transparent)}
+.head-cta{white-space:nowrap}
+@media (min-width:992px) and (max-width:1180px){.nav-links{gap:1.1rem}.nav-links a{font-size:.9rem}.clock{display:none}}
