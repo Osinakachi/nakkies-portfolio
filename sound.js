@@ -63,6 +63,50 @@
   }
   function vary() { return 0.96 + Math.random() * 0.08; }
 
+  /* ---------- background music: a 53 s seamless loop built on the chime ---------- */
+  var MUSIC_GAIN = 0.3, LOOP = 53.333, POS = 'nk-music-pos';
+  var music = null, musicBuf = null, musicGain = null, musicAt = 0, musicLoading = null;
+  function loadMusic() {
+    if (!musicLoading) {
+      musicLoading = fetch('/snd-kiva-ambient.mp3').then(function (r) { return r.arrayBuffer(); })
+        .then(function (a) { return new Promise(function (res, rej) { ctx.decodeAudioData(a, res, rej); }); })
+        .then(function (b) { musicBuf = b; }, function () { musicLoading = null; });
+    }
+    return musicLoading;
+  }
+  function musicPos() {
+    return music ? (ctx.currentTime - musicAt) % Math.min(LOOP, musicBuf.duration) : 0;
+  }
+  function startMusic(delay) {
+    loadMusic().then(function () {
+      if (!on || !musicBuf || music) return;
+      var len = Math.min(LOOP, musicBuf.duration), from = 0;
+      try { from = (parseFloat(w.sessionStorage.getItem(POS)) || 0) % len; } catch (e) {}
+      var now = ctx.currentTime + (delay || 0);
+      musicGain = ctx.createGain(); musicGain.connect(out);
+      musicGain.gain.setValueAtTime(0, now);
+      musicGain.gain.linearRampToValueAtTime(MUSIC_GAIN, now + 4);
+      music = ctx.createBufferSource(); music.buffer = musicBuf;
+      music.loop = true; music.loopStart = 0; music.loopEnd = len;
+      music.connect(musicGain); music.start(now, from);
+      musicAt = now - from;
+    });
+  }
+  function stopMusic() {
+    if (!music) return;
+    var now = ctx.currentTime, m = music;
+    musicGain.gain.cancelScheduledValues(now);
+    musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+    musicGain.gain.linearRampToValueAtTime(0, now + .8);
+    m.stop(now + .85);
+    music = null;
+    try { w.sessionStorage.removeItem(POS); } catch (e) {}
+  }
+  /* carry the music's place from page to page, so it continues rather than restarts */
+  w.addEventListener('pagehide', function () {
+    if (music) try { w.sessionStorage.setItem(POS, String(musicPos())); } catch (e) {}
+  });
+
   /* ---------- the toggle ---------- */
   var css = '' +
     '.nk-sound{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;' +
@@ -116,23 +160,23 @@
     try { w.localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
     paint();
     if (on) {
-      load().then(function () { play('kiva-chime'); });
-    } else if (ctx && buffers['sound-off']) {
+      load().then(function () { play('kiva-chime'); startMusic(1.2); });
+    } else if (ctx) {
+      stopMusic();
       /* one last soft goodbye, played past the off switch */
-      on = true; play('sound-off'); on = false;
+      if (buffers['sound-off']) { on = true; play('sound-off'); on = false; }
     }
   });
 
   /* A remembered "on" waits for the visitor's first tap or key press:
      browsers only let sound start from a real gesture, and we never play on load. */
   if (on) {
+    var GESTURES = ['pointerdown', 'keydown', 'touchend'];
     var wake = function () {
-      d.removeEventListener('pointerdown', wake, true);
-      d.removeEventListener('keydown', wake, true);
-      if (on) load();
+      GESTURES.forEach(function (g) { d.removeEventListener(g, wake, true); });
+      if (on) { load(); startMusic(0); }
     };
-    d.addEventListener('pointerdown', wake, true);
-    d.addEventListener('keydown', wake, true);
+    GESTURES.forEach(function (g) { d.addEventListener(g, wake, true); });
   }
 
   /* ---------- what makes a sound ---------- */
