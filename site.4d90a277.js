@@ -221,28 +221,34 @@
   if (!root.classList.contains('is-loading')) kick();
 
 
-  /* ------------------------------------------------------------ Let's talk: the stacked lines open from the bottom up as the footer comes into view */
-  var talk = $('.talk'), trows = talk ? $$('.talk-row', talk).reverse() : [];
-  if (talk && trows.length) {
-    var TGT = [1, 0.66, 0.42, 0.24];
+  /* ------------------------------------------------------------ Let's talk: four lines collapsed into one; as the footer arrives they lift apart from the bottom up,
+     each upper line tucked behind the one below it. Progress is eased toward the scroll position every frame, so wheel steps never jump */
+  var talk = $('.talk'), tstack = talk && $('.talk-stack', talk), foot = $('.footer');
+  if (talk && tstack) {
+    var reduceT = d.documentElement.classList.contains('reduce');
+    var tTarget = 0, tCur = 0, tRun = false, cTarget = 1, cCur = 1;
     var tsm = function (t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-    if (d.documentElement.classList.contains('reduce')) { trows.forEach(function (r, i) { r.style.setProperty('--h', TGT[i] || 0.2); }); }
-    else {
-      var lastP = -1;
-      var drawTalk = function () {
-        var r = talk.getBoundingClientRect(), vh = w.innerHeight;
-        if (r.top > vh || r.bottom < 0) return;
-        var p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.75)));
-        if (Math.abs(p - lastP) < 0.002) return; lastP = p;
-        trows.forEach(function (row, i) {
-          var f = i === 0 ? 0.55 + 0.45 * tsm(p / 0.35) : tsm((p - 0.12 - i * 0.14) / 0.42);
-          row.style.setProperty('--h', ((TGT[i] || 0.2) * f).toFixed(4));
-        });
-      };
-      trows.forEach(function (row, i) { row.style.setProperty('--h', i === 0 ? '0.55' : '0'); });
-      w.addEventListener('scroll', function () { raf(drawTalk); }, { passive: true });
-      w.addEventListener('resize', function () { lastP = -1; drawTalk(); }); drawTalk();
-    }
+    var tMeasure = function () {
+      var r = tstack.getBoundingClientRect(), vh = w.innerHeight;
+      /* 0 when the stack's bottom enters the viewport, 1 once it has risen to 70% of the screen height */
+      tTarget = reduceT ? 1 : tsm((vh * 0.97 - r.bottom) / (vh * 0.27));
+      var fr = foot ? foot.getBoundingClientRect() : r;
+      cTarget = reduceT ? 0 : Math.max(0, Math.min(1, (fr.top - vh * 0.15) / (vh * 0.8)));
+    };
+    var tPaint = function () {
+      tstack.style.setProperty('--p', tCur.toFixed(4));
+      if (foot) foot.style.setProperty('--curve', cCur.toFixed(4));
+    };
+    var tLoop = function () {
+      tCur += (tTarget - tCur) * 0.16; cCur += (cTarget - cCur) * 0.16;
+      if (Math.abs(tTarget - tCur) < 0.0005) tCur = tTarget;
+      if (Math.abs(cTarget - cCur) < 0.0005) cCur = cTarget;
+      tPaint();
+      if (tCur !== tTarget || cCur !== cTarget) raf(tLoop); else tRun = false;
+    };
+    var tKick = function () { tMeasure(); if (!tRun) { tRun = true; raf(tLoop); } };
+    tMeasure(); tCur = tTarget; cCur = cTarget; tPaint();
+    if (!reduceT) { w.addEventListener('scroll', tKick, { passive: true }); w.addEventListener('resize', tKick); }
   }
   /* ------------------------------------------------------------ work showcase: the backdrop holds still with a giant word while its colour glides between
      projects. Each image box rides up with the page; the project name flies in from the right and the story from the left, settling while the project is centred */
@@ -282,13 +288,13 @@
         /* dd: -1 when the image centre is at the bottom edge, 0 when centred, +1 at the top edge. A flat zone keeps the text still for reading */
         var dd = ((vh - (im.top + im.height / 2)) / vh) * 2 - 1;
         dd = Math.max(-1.3, Math.min(1.3, dd));
-        var a = Math.max(0, Math.abs(dd) - 0.25) / 0.75, e = (dd < 0 ? -1 : 1) * a * a;
+        var a = Math.max(0, Math.abs(dd) - 0.3) / 0.7, e = (dd < 0 ? -1 : 1) * a * a;
         var span = vw < 768 ? 0.75 : 0.6;
         it.style.setProperty('--nx', (-e * vw * span).toFixed(1) + 'px');
         it.style.setProperty('--dx', (e * vw * 0.25).toFixed(1) + 'px');
         it.style.setProperty('--gx', (-e * vw * 0.25).toFixed(1) + 'px');
-        it.style.setProperty('--do', Math.max(0, 1 - a * 1.3).toFixed(3));
-        it.style.setProperty('--no', Math.max(0, 1 - a * a * 0.9).toFixed(3));
+        it.style.setProperty('--do', Math.max(0, 1 - a * 2.4).toFixed(3));
+        it.style.setProperty('--no', Math.max(0, 1 - a * 1.7).toFixed(3));
         it.style.setProperty('--s', (0.9 + 0.1 * sm(1 - Math.abs(dd))).toFixed(4));
       });
     };

@@ -1205,3 +1205,33 @@ p,li,figcaption,.lead,.nk-lede{text-wrap:pretty}
 .step::before{opacity:.14;transition:opacity .6s}
 .step:hover::before{opacity:.32}
 .wk-go i{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--fg)}.wk-item:hover .wk-go i,.wk-item:focus-visible .wk-go i{background:var(--fg);color:var(--wk-bg,#121019)}
+
+/* ===== Let's talk v2: lines that collapse into each other (each upper line tucked behind the one below), lifting apart as the footer arrives ===== */
+.footer{--curve:1;border-radius:0;overflow:visible;margin-top:clamp(5rem,12vw,10rem)}
+.footer::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:clamp(40px,8vw,130px);background:inherit;border-radius:50% 50% 0 0/100% 100% 0 0;
+  transform-origin:50% 100%;transform:scaleY(calc(.35 + var(--curve) * .65));pointer-events:none}
+.footer>.wrap{position:relative}
+.talk{padding-top:clamp(1rem,3vw,2.5rem)}
+.talk-stack{position:relative;display:block;font-family:"Anton","Arial Narrow",sans-serif;font-size:clamp(3.4rem,14vw,14.5rem);
+  --cap:.87em;--pm:.54em;--gap:.06em;--pitch:calc(var(--p,1) * var(--pm));
+  height:calc(var(--cap) + 3 * var(--pm));-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.4) 8%,#000 22%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.4) 8%,#000 22%)}
+.talk-row,.talk-row:nth-child(n){position:absolute;left:0;right:0;bottom:0;height:var(--cap);display:flex;justify-content:center;align-items:flex-end;overflow:visible;
+  font:inherit;font-size:1em;letter-spacing:0;line-height:1;opacity:1;transition:none;will-change:transform;
+  transform:translate3d(0,calc(var(--i) * var(--pitch) * -1),0);
+  clip-path:inset(-.1em -1em calc(var(--cap) - var(--pitch) + var(--gap)) -1em)}
+.talk-row[style*="--i:0"]{clip-path:none}
+.talk-row>span{display:block;line-height:var(--cap);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;transform:none}
+.talk-row+.talk-row{margin-top:0}
+.talk:hover .talk-row{height:var(--cap)}
+.talk-note{margin-top:clamp(1rem,2.4vw,1.8rem)}
+@media (max-width:767px){.talk-stack{font-size:18vw}}
+
+/* ===== Work showcase v2: one project at a time, text clears before the next arrives, calmer letter spacing ===== */
+.wk-item{padding:clamp(5rem,14svh,10rem) 0 clamp(3rem,8svh,6rem)}
+.wk-item:first-of-type{padding-top:clamp(14rem,46svh,28rem)}
+.wk-word{letter-spacing:-.025em}
+.wk-name{margin-top:-.16em;letter-spacing:-.012em;line-height:.95;will-change:transform,opacity}
+.wk-title{letter-spacing:-.01em;line-height:1.12}
+.wk-meta{margin-top:clamp(1.6rem,3.4vw,2.6rem);gap:2.5rem}
+.wk-hook{max-width:42ch}
+@media (max-width:767px){.wk-item{padding-top:clamp(6rem,22svh,11rem)}.wk-name{margin-top:-.12em}.wk-meta{gap:1.4rem}}
