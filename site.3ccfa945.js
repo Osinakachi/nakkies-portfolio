@@ -334,7 +334,7 @@
   });
 
   /* ------------------------------------------------------------ background colour shifts */
-  var moodEls = $$('[data-bg]');
+  var moodEls = $$('[data-bg]').filter(function (e) { return !e.classList.contains('light'); });
   if (moodEls.length) {
     var mio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) body.style.backgroundColor = e.target.getAttribute('data-bg'); });
@@ -596,6 +596,25 @@
         });
       }, { passive: true });
     }
+  })();
+
+  /* ------------------------------------------------------------ cards: soft highlight that follows the cursor */
+  (function () {
+    if (reduce || !w.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var SEL = '.what>li,.step,.way,.brand-card,.caps .cap,.cap2,.grid-card,.quote-card,.note-card,.notes>li';
+    var els = $$(SEL).filter(function (e) { return getComputedStyle(e).position !== 'static'; });
+    els.forEach(function (e) { e.classList.add('spot'); });
+    var cur = null, pend = null;
+    d.addEventListener('pointermove', function (ev) {
+      var t = ev.target.closest && ev.target.closest('.spot');
+      if (t !== cur) { cur = t; }
+      if (!t) return;
+      pend = ev;
+      raf(function () {
+        if (!pend || !cur) return; var r = cur.getBoundingClientRect();
+        cur.style.setProperty('--mx', (pend.clientX - r.left) + 'px'); cur.style.setProperty('--my', (pend.clientY - r.top) + 'px'); pend = null;
+      });
+    }, { passive: true });
   })();
 
   runLoader();

@@ -608,7 +608,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .brand-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
 .brand-card{display:block}
 .brand-art{position:relative;aspect-ratio:4/5;border-radius:var(--r-lg);overflow:hidden;display:grid;place-items:center;margin-bottom:1.2rem;
-  background:radial-gradient(80% 60% at 30% 10%,color-mix(in srgb,var(--c) 55%,transparent),transparent 70%),radial-gradient(60% 50% at 90% 100%,rgba(255,122,184,.35),transparent 70%),#1d1520;
+  background:radial-gradient(80% 60% at 30% 10%,color-mix(in oklab,var(--c) 55%,transparent),transparent 70%),radial-gradient(60% 50% at 90% 100%,rgba(255,122,184,.35),transparent 70%),#1d1520;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow);transition:transform .7s var(--ease)}
 .brand-art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 35%)}
 .brand-card:hover .brand-art{transform:translateY(-8px) rotate(-1deg)}
@@ -706,7 +706,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .studio-tile .st-title{font-family:var(--f-display);font-weight:600;font-size:1.5rem;letter-spacing:-.03em;margin:.4rem 0 .5rem}
 @media (max-width:860px){.studio-grid{grid-template-columns:1fr 1fr}}@media (max-width:560px){.studio-grid{grid-template-columns:1fr}}
 .notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
-.note-card{position:relative;padding:2rem;border-radius:var(--r-lg);background:radial-gradient(60% 80% at 100% 0,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--line);min-height:280px;transition:transform .5s var(--ease)}
+.note-card{position:relative;padding:2rem;border-radius:var(--r-lg);background:radial-gradient(60% 80% at 100% 0,color-mix(in oklab,var(--c) 30%,transparent),transparent 70%),rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--line);min-height:280px;transition:transform .5s var(--ease)}
 .note-card:hover{transform:translateY(-6px)}
 .note-card h2{font-family:var(--f-display);font-weight:600;font-size:clamp(1.4rem,2.2vw,2rem);letter-spacing:-.03em;line-height:1.1;margin:1rem 0 .8rem;max-width:22ch}
 .note-card p:last-child{color:var(--muted)}
@@ -719,7 +719,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .snap-front,.snap-back{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 60px -25px rgba(0,0,0,.8),0 0 0 10px #F4F1EA}
 .snap-front picture,.snap-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .snap-word{position:absolute;left:1.2rem;top:1rem;z-index:2;font-family:var(--f-serif);font-style:italic;font-size:clamp(2.4rem,4vw,3.6rem);color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.5)}
-.snap-back{transform:rotateY(180deg);background:radial-gradient(80% 70% at 0 0,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%),#1d1520;padding:5rem 1.6rem 1.6rem;display:flex;align-items:flex-end}
+.snap-back{transform:rotateY(180deg);background:radial-gradient(80% 70% at 0 0,color-mix(in oklab,var(--c) 45%,transparent),transparent 70%),#1d1520;padding:5rem 1.6rem 1.6rem;display:flex;align-items:flex-end}
 .snap-back p{font-size:1.02rem;line-height:1.55;color:#E8E4EE}
 .snap-back .snap-word{color:var(--c);text-shadow:none}
 .oc-close{text-align:center;max-width:56ch;margin:2rem auto 0;color:#D8D4E0}
@@ -901,7 +901,7 @@ p,li{font-size:max(1em,1rem)}
 [data-reveal]{transition-duration:.9s}
 .h-section .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
 @media (prefers-reduced-motion:reduce){.h-section,.nk-title,.statement,.work-title,.bridge{font-weight:600;transform:none}.marquee-track{transform:none!important}}
-.work-media img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 82%,transparent 100%);mask-composite:intersect}
+.work-stage .work-media img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 82%,transparent 100%);mask-composite:intersect}
 @media (min-width:992px){
   .hero-lines{font-size:clamp(2rem,3.4vw,3.9rem)}
   .hero-stage{padding-right:3vw;inset:84px 0 0}
@@ -1025,17 +1025,13 @@ p,li{font-size:max(1em,1rem)}
 /* cheap contact shadow instead of a filter on a large fading image (filters repaint every frame) */
 .work-media .tilt,.work-card.light .work-media .tilt{filter:none!important}
 .work-media::before{display:block;content:"";position:absolute;left:8%;right:8%;bottom:4%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,36,.5),transparent);opacity:.7;filter:none;z-index:-1;inset:auto 8% 4% 8%}
-.work-card .tags li{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--paper) 28%,transparent)}
-.work-card .work-num::after{background:color-mix(in srgb,var(--paper) 22%,transparent)}
+.work-card .tags li{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--paper) 28%,transparent)}
+.work-card .work-num::after{background:color-mix(in oklab,var(--paper) 22%,transparent)}
 .head-cta{white-space:nowrap}
 @media (min-width:992px) and (max-width:1180px){.nav-links{gap:1.1rem}.nav-links a{font-size:.9rem}.clock{display:none}}
 
 /* ---------------------------------------------------------------- bright colour sections */
 .section.light.bright{--paper:#17131F;--muted:#2E2840;--line:rgba(23,19,31,.2);--lilac:#3B2BC4;--apricot:#8A3F00;color:#17131F}
-.section.light.b-lilac{background:#A299FF}
-.section.light.b-teal{background:#6FDCD0}
-.section.light.b-apricot{background:#FFB86B}
-.section.light.b-pink{background:#FF9CC8}
 .section.light.bright .lead,.section.light.bright p{color:#2A2438}
 .section.light.bright .eyebrow,.section.light.bright .caps2-label{color:#2E2840}
 .section.light.bright .grad-text{background:none;color:#17131F}
@@ -1093,3 +1089,46 @@ p,li{font-size:max(1em,1rem)}
 @media (max-width:991px){.caps2-chip{display:none}}
 .what>li{justify-content:flex-start}
 .what>li:first-child{min-height:250px}
+
+/* ---------------------------------------------------------------- spacing rhythm (work page and every page-hero into paper) */
+.page-hero{padding-bottom:clamp(4rem,8vw,6.5rem)}
+.work-grid>li:nth-child(even){margin-top:0}
+.work-grid{align-items:start;row-gap:clamp(2.5rem,5vw,4rem)}
+.grid-card .work-media img{border-radius:var(--r-lg)}
+.filters{gap:.6rem;margin-bottom:clamp(2rem,4vw,3rem)}
+.filters button,.filters .chip-link{padding:.5rem 1rem;font-size:.95rem}
+.section.light .chip-link{color:#8A3F00;box-shadow:inset 0 0 0 1.5px #E5801A}.section.light .chip-link:hover{background:#FFB86B;color:#17131F}
+.svc>li .good-for{margin-top:auto;padding-top:1rem}
+
+/* ---------------------------------------------------------------- blended section joins (no hard edges between dark and bright) */
+.section.light{--fade:clamp(80px,12vw,170px);--bg:#F4F1EA;border-radius:0;margin-block:0;
+  background:linear-gradient(180deg,var(--from,#121019) 0,color-mix(in oklab,var(--from,#121019) 78%,var(--bg)) calc(var(--fade)*.22),color-mix(in oklab,var(--from,#121019) 40%,var(--bg)) calc(var(--fade)*.55),color-mix(in oklab,var(--from,#121019) 10%,var(--bg)) calc(var(--fade)*.82),var(--bg) var(--fade),var(--bg) calc(100% - var(--fade)),color-mix(in oklab,var(--to,#121019) 10%,var(--bg)) calc(100% - var(--fade)*.82),color-mix(in oklab,var(--to,#121019) 40%,var(--bg)) calc(100% - var(--fade)*.55),color-mix(in oklab,var(--to,#121019) 78%,var(--bg)) calc(100% - var(--fade)*.22),var(--to,#121019) 100%);
+  padding-top:calc(var(--fade)*.55 + clamp(1.5rem,3vw,2.5rem))!important;padding-bottom:calc(var(--fade)*.55 + clamp(1.5rem,3vw,2.5rem))!important}
+.section.light.b-lilac{--bg:#A299FF}.section.light.b-teal{--bg:#6FDCD0}.section.light.b-apricot{--bg:#FFB86B}.section.light.b-pink{--bg:#FF9CC8}
+.page-hero{padding-bottom:clamp(3rem,6vw,4.5rem)}
+.section.light + .footer,.section.light ~ .footer{border-radius:0}
+@media print{.section.light{background:#fff!important;padding:0!important}}
+.section.light{--fade:clamp(64px,9vw,120px);
+  padding-top:calc(var(--fade) + clamp(1rem,2vw,1.8rem))!important;padding-bottom:calc(var(--fade) + clamp(1.4rem,3vw,2.4rem))!important}
+.page-hero:has(+ .section.light){padding-bottom:.5rem}
+.section:has(+ .section.light):not(.page-hero){padding-bottom:1rem}
+
+/* ---------------------------------------------------------------- short phrases stay on one line where they fit */
+h1,h2,h3,.lead,.nk-lede,.h-section,.hero-sub{text-wrap:balance}
+p,li{text-wrap:pretty}
+.btn,.chip,.chip-link,.tag,.pill,.filters button,.nav-links a,.head-cta,.nk-next strong,.grid-meta span{white-space:nowrap}
+.hero-intro,.hero-top .wrap>*{max-width:none}
+.hero-intro .eyebrow,.hero-hint{white-space:nowrap}
+.hero-proof{max-width:none!important}
+@media (min-width:992px){.hero-proof{white-space:nowrap}}
+@media (max-width:560px){.hero-intro .eyebrow,.grid-meta span,.tag,.chip{white-space:normal}.hero-top .wrap{gap:1rem}}
+
+/* cursor-following card highlight */
+.spot{--mx:50%;--my:0}
+.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;z-index:1;
+  background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.14),transparent 65%)}
+.spot:hover::after{opacity:1}
+.section.light .spot::after{background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.7),transparent 65%)}
+.grid-card.spot::after{border-radius:var(--r-lg)}
+.nk-next strong{white-space:normal}
+@media (max-width:560px){.btn,.chip-link,.nav-links a{white-space:normal;text-align:center}.btn{max-width:100%}}
