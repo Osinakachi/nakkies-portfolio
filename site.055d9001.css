@@ -1326,3 +1326,23 @@ p,li,figcaption,.lead,.nk-lede{text-wrap:pretty}
 .nk-board-grid .nk-board{margin:0!important}
 .nk-board+p,.nk-board+h3,.nk-board-grid+p,.nk-board-grid+h3{margin-top:clamp(2rem,4vw,3rem)}
 .footer nav a,.footer-cols a,.footer h3+a,.footer a:not(.footer-mail):not(.btn){white-space:nowrap}
+/* hero lines never clip: size from the available width */
+.hero-bottom{container-type:inline-size}
+@media (min-width:768px){.hero-lines{font-size:min(clamp(2rem,3.9vw,4.3rem),6.6cqi)}}
+@media (min-width:992px){.hero-lines{font-size:min(clamp(2rem,3.4vw,3.9rem),3.75cqi)}}
+
+/* ===== Kiva chat: one deep violet surface for the launcher panel and the /kiva page ===== */
+body .nd-panel,.kp .side{background:#15112A!important;color:#F4F1EA;box-shadow:0 30px 80px -20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(162,153,255,.18)!important}
+body .nd-panel,.kp #talk{--nk-k-bg:#262040;--nk-k-fg:#F4F1EA;--nk-u-bg:#A299FF;--nk-u-fg:#121019;--nk-chip-bd:rgba(244,241,234,.26);--nk-chip-hv:rgba(162,153,255,.14);--nk-line:rgba(244,241,234,.1);--nk-in-bg:#0F0C1E}
+body .nd-panel .nd-head,body .nd-panel .nd-foot{border-color:rgba(244,241,234,.1)}
+body .nd-panel .nd-title{color:#F4F1EA}
+body .nd-panel .nd-head p{color:#ABA6B8}
+body .nd-panel .nd-x{background:rgba(244,241,234,.08);color:#F4F1EA}
+body .nd-panel .nd-x:hover{background:rgba(244,241,234,.16)}
+body .nd-panel .nd-foot a,body .nd-panel .nd-foot button{color:#F4F1EA;text-decoration-color:rgba(244,241,234,.35)}
+body .nd-panel .nd-foot a:hover,body .nd-panel .nd-foot button:hover{text-decoration-color:#F4F1EA}
+body .nd-panel .nk-msg.k{box-shadow:none}
+body .nd-panel input,.kp #talk input{color:#F4F1EA}
+body .nd-panel input::placeholder,.kp #talk input::placeholder{color:#8F89A0}
+/* phone: the two door buttons stack full width so long labels never overflow */
+@media (max-width:519px){.hero-ctas.way-ctas{flex-direction:column;align-items:stretch}.hero-ctas.way-ctas .btn{width:100%}}

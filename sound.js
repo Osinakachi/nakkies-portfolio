@@ -114,7 +114,7 @@
     'transition:border-color .3s,background-color .3s,transform .3s}' +
     '.nk-sound:hover{border-color:currentColor}' +
     '.nk-sound:focus-visible{outline:2px solid var(--lilac,#A299FF);outline-offset:3px}' +
-    '.nk-sound .nk-eq{display:flex;align-items:flex-end;gap:3px;height:16px}' +
+    '.nk-sound .nk-eq{display:flex;align-items:center;justify-content:center;gap:3px;height:16px}' +
     '.nk-sound .nk-eq i{display:block;width:3px;height:4px;border-radius:2px;background:currentColor;transition:height .35s cubic-bezier(.2,.8,.2,1),background .3s}' +
     '.nk-sound[aria-pressed="true"]{border-color:transparent;background:rgba(162,153,255,.16)}' +
     '.nk-sound[aria-pressed="true"] .nk-eq i{background:var(--grad,linear-gradient(#A299FF,#FF7AB8));animation:nk-eq 1.1s ease-in-out infinite}' +
