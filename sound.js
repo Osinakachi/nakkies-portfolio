@@ -63,12 +63,13 @@
   }
   function vary() { return 0.96 + Math.random() * 0.08; }
 
-  /* ---------- background music: a 53 s seamless loop built on the chime ---------- */
-  var MUSIC_GAIN = 0.3, LOOP = 53.333, POS = 'nk-music-pos';
+  /* ---------- background music: "Golden hour", a 112 bpm nu-disco groove (16 bars, seamless)
+     with the chime motif as its hook ---------- */
+  var MUSIC_GAIN = 0.3, LOOP = 34.2857, POS = 'nk-music-pos';
   var music = null, musicBuf = null, musicGain = null, musicAt = 0, musicLoading = null;
   function loadMusic() {
     if (!musicLoading) {
-      musicLoading = fetch('/snd-kiva-ambient.mp3').then(function (r) { return r.arrayBuffer(); })
+      musicLoading = fetch('/snd-music.mp3').then(function (r) { return r.arrayBuffer(); })
         .then(function (a) { return new Promise(function (res, rej) { ctx.decodeAudioData(a, res, rej); }); })
         .then(function (b) { musicBuf = b; }, function () { musicLoading = null; });
     }
@@ -114,20 +115,22 @@
     'transition:border-color .3s,background-color .3s,transform .3s}' +
     '.nk-sound:hover{border-color:currentColor}' +
     '.nk-sound:focus-visible{outline:2px solid var(--lilac,#A299FF);outline-offset:3px}' +
-    '.nk-sound .nk-eq{display:flex;align-items:center;justify-content:center;gap:3px;height:16px}' +
-    '.nk-sound .nk-eq i{display:block;width:3px;height:4px;border-radius:2px;background:currentColor;transition:height .35s cubic-bezier(.2,.8,.2,1),background .3s}' +
-    '.nk-sound[aria-pressed="true"]{border-color:transparent;background:rgba(162,153,255,.16)}' +
-    '.nk-sound[aria-pressed="true"] .nk-eq i{background:var(--grad,linear-gradient(#A299FF,#FF7AB8));animation:nk-eq 1.1s ease-in-out infinite}' +
-    '.nk-sound[aria-pressed="true"] .nk-eq i:nth-child(2){animation-delay:-.35s}' +
-    '.nk-sound[aria-pressed="true"] .nk-eq i:nth-child(3){animation-delay:-.7s}' +
-    '.nk-sound[aria-pressed="true"] .nk-eq i:nth-child(4){animation-delay:-.2s}' +
-    '@keyframes nk-eq{0%,100%{height:4px}50%{height:16px}}' +
+    '.nk-sound .nk-spk{display:block;width:20px;height:20px;overflow:visible}' +
+    '.nk-sound .nk-spk path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
+    '.nk-sound .nk-spk .b{fill:currentColor}' +
+    '.nk-sound .nk-spk .w{opacity:0;transform-origin:9px 12px;transform:scale(.6);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}' +
+    '.nk-sound .nk-spk .x{opacity:.85;transition:opacity .25s}' +
+    '.nk-sound[aria-pressed="true"]{border-color:transparent;background:rgba(162,153,255,.16);color:var(--lilac,#A299FF)}' +
+    '.nk-sound[aria-pressed="true"] .nk-spk .x{opacity:0}' +
+    '.nk-sound[aria-pressed="true"] .nk-spk .w{opacity:1;transform:scale(1);animation:nk-wave 1.6s ease-in-out infinite}' +
+    '.nk-sound[aria-pressed="true"] .nk-spk .w2{animation-delay:.2s}' +
+    '@keyframes nk-wave{0%,100%{opacity:1}50%{opacity:.35}}' +
     '.nk-sound-tip{position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-4px);white-space:nowrap;font:600 .75rem/1 var(--f-body,system-ui);' +
     'padding:.45rem .6rem;border-radius:8px;background:var(--paper,#F4F1EA);color:var(--ink,#121019);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}' +
     '@media (hover:hover){.nk-sound:hover .nk-sound-tip{opacity:1;transform:translate(-50%,0)}}.nk-sound:focus-visible .nk-sound-tip{opacity:1;transform:translate(-50%,0)}' +
     '.nk-sound.nk-float{position:fixed;left:14px;bottom:14px;z-index:70;background:rgba(18,16,25,.7);backdrop-filter:blur(10px)}' +
     '.nk-sound.nk-float .nk-sound-tip{top:auto;bottom:calc(100% + 8px);left:0;transform:none}' +
-    '@media (prefers-reduced-motion:reduce){.nk-sound[aria-pressed="true"] .nk-eq i{animation:none;height:10px}.nk-sound .nk-eq i:nth-child(2n){height:14px}}' +
+    '@media (prefers-reduced-motion:reduce){.nk-sound .nk-spk .w{animation:none!important;transition:none}}' +
     '@media print{.nk-sound{display:none}}';
   var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st);
 
@@ -135,7 +138,11 @@
   btn.type = 'button';
   btn.className = 'nk-sound';
   btn.setAttribute('data-sound-toggle', '');
-  btn.innerHTML = '<span class="nk-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+  /* speaker icon: sound waves while on, a small cross while off */
+  btn.innerHTML = '<svg class="nk-spk" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path class="b" d="M3.5 9.2h3.3l4.6-3.9c.5-.4 1.1 0 1.1.6v12.2c0 .6-.6 1-1.1.6l-4.6-3.9H3.5a1 1 0 0 1-1-1V10.2a1 1 0 0 1 1-1z"/>' +
+    '<path class="w w1" d="M15.6 9.3a3.8 3.8 0 0 1 0 5.4"/><path class="w w2" d="M18.4 6.6a7.6 7.6 0 0 1 0 10.8"/>' +
+    '<path class="x" d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/></svg>' +
     '<span class="nk-sound-tip" aria-hidden="true"></span>';
   btn.setAttribute('aria-label', 'Sound');
   var tip = btn.querySelector('.nk-sound-tip');
