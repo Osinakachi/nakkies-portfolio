@@ -387,13 +387,29 @@
   });
 
   /* ------------------------------------------------------------ background colour shifts (light mode uses each mood's light twin) */
-  var moodEls = $$('[data-bg]'), moodNow = null;
+  /* Only sections that leave their background to the page set the mood. Paper (.light) sections paint their own fill, so letting them
+     recolour the page turned the hero above them paper too, with its light text on top (Work, Services, About on tall screens).
+     The mood is the section under a line 70% down the screen; when a paper section sits there, the most visible open section wins. */
+  var moodEls = $$('[data-bg]').filter(function (el) { return !el.classList.contains('light'); }), moodNow = null, moodQ = false;
   var paintMood = function () { if (moodNow) body.style.backgroundColor = w.nkTheme ? w.nkTheme.tone(moodNow) : moodNow; };
+  var pickMood = function () {
+    moodQ = false;
+    var vh = w.innerHeight, line = vh * 0.7, best = null, bestSeen = 0;
+    for (var i = 0; i < moodEls.length; i++) {
+      var r = moodEls[i].getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) { best = moodEls[i]; break; }
+      var seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (seen > bestSeen) { bestSeen = seen; best = moodEls[i]; }
+    }
+    var m = best && best.getAttribute('data-bg');
+    if (m && m !== moodNow) { moodNow = m; paintMood(); }
+  };
   if (moodEls.length) {
-    var mio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { moodNow = e.target.getAttribute('data-bg'); paintMood(); } });
-    }, { rootMargin: '-70% 0px -29.5% 0px' }); /* flip when the next section is 30% into view, so its text never sits on the old colour */
-    moodEls.forEach(function (el) { mio.observe(el); });
+    var queueMood = function () { if (!moodQ) { moodQ = true; raf(pickMood); } };
+    pickMood();
+    w.addEventListener('scroll', queueMood, { passive: true });
+    w.addEventListener('resize', queueMood);
+    w.addEventListener('load', queueMood);
   }
   w.addEventListener('nk-theme', paintMood);
 
