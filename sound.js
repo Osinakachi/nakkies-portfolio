@@ -63,9 +63,9 @@
   }
   function vary() { return 0.96 + Math.random() * 0.08; }
 
-  /* ---------- background music: "Golden hour", a 112 bpm nu-disco groove (16 bars, seamless)
+  /* ---------- background music: "Soft focus", an 84 bpm downtempo groove (16 bars, seamless)
      with the chime motif as its hook ---------- */
-  var MUSIC_GAIN = 0.3, LOOP = 34.2857, POS = 'nk-music-pos';
+  var MUSIC_GAIN = 0.3, LOOP = 45.7143, POS = 'nk-music-pos';
   var music = null, musicBuf = null, musicGain = null, musicAt = 0, musicLoading = null;
   function loadMusic() {
     if (!musicLoading) {
