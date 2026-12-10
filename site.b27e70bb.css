@@ -1540,3 +1540,17 @@ html[data-theme="light"] .menu-open .site-header,html[data-theme="light"] .menu-
 html[data-theme="light"] :is(.orbit,.brand-art,.snap-back){--paper:#F4F1EA;--muted:#ABA6B8;--ink:#121019;--lilac:#A299FF;--line:rgba(244,241,234,.12)}
 html[data-theme="light"] .orbit span{color:#F4F1EA}
 html[data-theme="light"] .about-more{color:#3A3450}
+
+/* ===== globe: draggable everywhere, hint sits under the globe ===== */
+.hero-top,.hero-bottom{pointer-events:none}
+.hero-top :is(a,button),.hero-bottom :is(a,button){pointer-events:auto}
+.globe{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.globe img{-webkit-user-drag:none}
+.globe.is-dragging,.globe.is-dragging .orbit{cursor:grabbing}
+.globe-hint{position:absolute;left:50%;top:calc(50% + 40% + .9rem);transform:translateX(-50%);margin:0;display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap;font-size:.8rem;line-height:1;color:var(--muted);padding:.5rem .85rem;border-radius:99px;background:rgba(18,16,25,.45);box-shadow:inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;z-index:0;transition:opacity .4s var(--ease)}
+.globe-hint svg{flex:none;color:var(--lilac);animation:hint-nudge 2.4s var(--ease) infinite}
+@keyframes hint-nudge{0%,60%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}}
+.globe.is-dragging .globe-hint{opacity:0}
+html[data-theme="light"] .globe-hint{background:rgba(255,255,255,.6)}
+@media (max-width:767px){.globe-hint{display:none}}
+@media (prefers-reduced-motion:reduce){.globe-hint svg{animation:none}}

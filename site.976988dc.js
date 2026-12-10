@@ -432,11 +432,16 @@
     var gcv = $('canvas', gEl), orbits = $$('.orbit', gEl), G = new Globe(gcv, { samples: 16000, speed: 0.0016 });
     var lats = [0.35, -0.25, 0.2, -0.4];
     var spots = orbits.map(function (o, k) { var lon = k / orbits.length * Math.PI * 2, lat = lats[k % 4]; return [Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)]; });
-    var dragging = false, px = 0, py = 0, vx = 0, visible = true, hovering = false, running = false;
+    /* drag to spin: works from anywhere on the globe (cards too), flings with inertia,
+       and on touch only horizontal swipes spin it so the page still scrolls (touch-action: pan-y) */
+    var dragging = false, pressed = false, moved = false, px = 0, py = 0, sx = 0, sy = 0, vx = 0, vel = 0, lt = 0, visible = true, hovering = false, running = false, HOME_X = G.rotX;
     var frame = function () {
       running = false;
       if (!visible) return;
-      if (!dragging) { G.rotY += hovering ? G.vel * .2 : G.vel + vx; vx *= .94; }
+      if (!dragging) {
+        G.rotY += (hovering ? G.vel * .2 : G.vel) + vx; vx *= .94; if (Math.abs(vx) < 1e-5) vx = 0;
+        G.rotX += (HOME_X - G.rotX) * .03;
+      }
       var m = G.draw();
       spots.forEach(function (s, k) {
         var x = s[0] * m.cy1 - s[2] * m.sy1, z = s[0] * m.sy1 + s[2] * m.cy1, y = s[1];
@@ -449,15 +454,37 @@
       if (!reduce) { running = true; raf(frame); }
     };
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !running) raf(frame); }).observe(gEl);
-    gEl.addEventListener('pointerdown', function (e) { if (e.target.closest('.orbit')) return; dragging = true; px = e.clientX; py = e.clientY; gEl.setPointerCapture(e.pointerId); });
+    var SPIN = function () { return 2.6 / Math.max(240, gEl.clientWidth); };   /* a full drag across the globe turns it about 150 degrees */
+    gEl.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      pressed = true; moved = false; px = sx = e.clientX; py = sy = e.clientY; vx = 0; vel = 0; lt = performance.now();
+    });
     gEl.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      var dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
-      G.rotY += dx * .006; G.rotX = Math.max(-1.1, Math.min(1.1, G.rotX - dy * .004)); vx = dx * .0006;
+      if (!pressed) return;
+      if (!dragging) {
+        if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) < 6) return;
+        dragging = moved = true; gEl.classList.add('is-dragging');
+        try { gEl.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      var now = performance.now(), dt = Math.max(1, now - lt), dx = e.clientX - px, dy = e.clientY - py;
+      px = e.clientX; py = e.clientY; lt = now;
+      var k = SPIN();
+      G.rotY += dx * k; G.rotX = Math.max(-1.1, Math.min(1.1, G.rotX - dy * k * .7));
+      vel = vel * .6 + (dx * k / dt) * .4;   /* radians per ms, smoothed */
       if (reduce) frame();
     });
-    var stopDrag = function () { dragging = false; };
-    gEl.addEventListener('pointerup', stopDrag); gEl.addEventListener('pointercancel', stopDrag);
+    var stopDrag = function (e) {
+      if (!pressed) return;
+      pressed = false;
+      if (!dragging) return;
+      dragging = false; gEl.classList.remove('is-dragging');
+      vx = performance.now() - lt > 90 ? 0 : Math.max(-.1, Math.min(.1, vel * 16.7));
+      if (reduce) vx = 0;
+    };
+    gEl.addEventListener('pointerup', stopDrag); gEl.addEventListener('pointercancel', stopDrag); gEl.addEventListener('lostpointercapture', stopDrag);
+    /* a drag that starts on a card spins the globe instead of opening the case study */
+    gEl.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    gEl.addEventListener('dragstart', function (e) { e.preventDefault(); });
     orbits.forEach(function (o) {
       ['mouseenter', 'focus'].forEach(function (ev) { o.addEventListener(ev, function () { hovering = true; }); });
       ['mouseleave', 'blur'].forEach(function (ev) { o.addEventListener(ev, function () { hovering = false; }); });
