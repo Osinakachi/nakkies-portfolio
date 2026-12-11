@@ -1567,6 +1567,43 @@ html[data-theme="light"] .globe-hint{background:rgba(255,255,255,.6)}
 /* Tighter hand-off from a closing bridge line into the next section (dark to dark only; light cards keep their breathing room) */
 .section:not(.light):has(> .wrap > .bridge:last-child):has(+ .section:not(.light)){padding-bottom:max(2.5rem,calc(var(--sp-section) * .45))}
 .section:not(.light):has(> .wrap > .bridge:last-child)+.section:not(.light){padding-top:max(3.5rem,calc(var(--sp-section) * .7))}
+/* Résumé print sheet: prints only the résumé, light paper and ink text in any theme, laid out like the downloadable PDF */
+.rs-contact{display:none}
+@media print{
+@page{margin:.45in .5in}
+html,body{background:#fff!important;color:#17131F!important}
+html{font-size:9.6pt!important}
+.pg-resume *,.pg-resume *::before,.pg-resume *::after{animation:none!important;transition:none!important}
+.pg-resume [data-reveal],.pg-resume .split .w>span{opacity:1!important;transform:none!important;clip-path:none!important}
+body.pg-resume>:not(main),.pg-resume main>:not(.rs-stage),.pg-resume .rs-stage .wrap>:not(.rs-paper),.pg-resume .rs-glow{display:none!important}
+.pg-resume main,.pg-resume .rs-stage,.pg-resume .rs-stage .wrap,.pg-resume .rs-paper{all:unset;display:block!important;background:#fff!important;position:static!important;transform:none!important;overflow:visible!important}
+.pg-resume .rs-paper::before,.pg-resume .rs-paper::after{display:none!important}
+.pg-resume .rs-sheet{display:flex!important;flex-direction:column;max-width:none!important;margin:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:#fff!important;color:#17131F;font-size:1rem;line-height:1.42}
+.pg-resume .rs-sheet>header{order:0}.pg-resume .rs-sheet>section:nth-of-type(1){order:1}.pg-resume .rs-sheet>section:last-of-type{order:2}.pg-resume .rs-sheet>section:nth-of-type(2){order:3}.pg-resume .rs-sheet>.rs-cols{order:4}
+.pg-resume .rs-head{background:#17131F!important;color:#F4F1EA;padding:1.4rem 1.6rem 1.2rem;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+.pg-resume .rs-head h2{font-size:2.5rem!important;line-height:1;background:none!important;color:#F4F1EA!important;-webkit-text-fill-color:#F4F1EA;margin:0}
+.pg-resume .rs-sheet .rs-head p{color:#B9B1FF!important;font-size:1.15rem;margin:.35rem 0 0!important}
+.pg-resume .rs-contact{display:flex!important;flex-wrap:wrap;gap:.25rem 1.3rem;margin:.75rem 0 0!important}
+.pg-resume .rs-contact a{color:#D8D3E4!important;font-size:.82rem;font-weight:500;text-decoration:none}
+.pg-resume .rs-sheet p,.pg-resume .rs-sheet li,.pg-resume .rs-sheet dd{font-size:.95rem!important;color:#2E2A3A!important;line-height:1.42}
+.pg-resume .rs-h{font-size:.74rem!important;letter-spacing:.18em;color:#5B49E6!important;margin:1.15rem 0 .5rem!important;padding-bottom:.3rem!important;border-bottom:1px solid rgba(23,19,31,.18);break-after:avoid}
+.pg-resume .rs-job{margin:0 0 .75rem!important;padding:0!important;border-radius:0;background:none!important}
+.pg-resume .rs-job header,.pg-resume .rs-role{break-after:avoid}
+.pg-resume .rs-sheet li{break-inside:avoid}
+.pg-resume .rs-job h3{font-size:1.12rem!important}
+.pg-resume .rs-when{font-size:.82rem!important}
+.pg-resume .rs-role{margin:.05rem 0 .25rem!important}
+.pg-resume .rs-lead{font-style:italic;margin-bottom:.3rem!important}
+.pg-resume .rs-sheet ul{gap:.15rem!important;margin:0}
+.pg-resume .rs-sheet ul li::marker{color:#D6337F}
+.pg-resume .rs-list li{margin-bottom:.3rem!important}
+.pg-resume .rs-list span{font-size:.85rem!important}
+.pg-resume .rs-cols{display:grid!important;grid-template-columns:1fr 1fr!important;gap:1.6rem!important;break-inside:avoid}
+.pg-resume .rs-skills{gap:.25rem!important;margin:0}
+.pg-resume .rs-skills>div{display:grid;grid-template-columns:9rem 1fr;gap:1rem;padding:0!important;margin:0!important;transform:none!important;background:none!important;break-inside:avoid}
+.pg-resume .rs-skills dt{font-size:.95rem}
+.pg-resume a{color:inherit;text-decoration:none}
+}
 
 /* ---------------------------------------------------------------- floating back to top (stacks above the Kiva launcher) */
 .nk-totop{position:fixed;right:26px;bottom:96px;z-index:9990;width:48px;height:48px;padding:0;border:0;border-radius:50%;cursor:pointer;
