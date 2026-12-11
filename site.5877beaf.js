@@ -377,6 +377,36 @@
   var lastPrint = 0;
   $$('[data-print]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); var n = Date.now(); if (n - lastPrint < 1000) return; lastPrint = n; w.print(); }); });
   $$('.to-top').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); w.scrollTo({ top: 0, behavior: 'smooth' }); }); });
+
+  /* ------------------------------------------------------------ floating back to top
+     Shows once a visitor is about 40% of the way down a page (or after 2.5 screens on very long pages),
+     sits just above the Kiva launcher, and its ring fills as they scroll. */
+  (function () {
+    var scroller = d.scrollingElement || root;
+    var b = d.createElement('button');
+    b.type = 'button'; b.className = 'nk-totop'; b.setAttribute('aria-label', 'Back to top'); b.tabIndex = -1;
+    b.innerHTML = '<svg class="nk-totop-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" pathLength="100"/></svg>' +
+      '<svg class="nk-totop-arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    body.appendChild(b);
+    b.addEventListener('click', function () {
+      w.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      var t = $('main') || body;
+      if (t && t.focus) { if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
+    });
+    var shown = false, ticking = false;
+    function update() {
+      ticking = false;
+      var max = Math.max(1, scroller.scrollHeight - w.innerHeight), y = w.scrollY || w.pageYOffset;
+      /* short pages (under ~1.8 screens) have nothing to climb, so the button stays away */
+      var on = max > w.innerHeight * 0.8 && y > Math.min(max * 0.4, w.innerHeight * 2.5);
+      if (on !== shown) { shown = on; b.classList.toggle('is-on', on); b.tabIndex = on ? 0 : -1; }
+      b.style.setProperty('--tt', Math.min(1, y / max).toFixed(3));
+    }
+    function req() { if (!ticking) { ticking = true; raf(update); } }
+    w.addEventListener('scroll', req, { passive: true });
+    w.addEventListener('resize', req);
+    update();
+  })();
   $$('[data-resume-dl]').forEach(function (a) {
     a.addEventListener('click', function () {
       var t = $('[data-toast]'); if (!t) return;
