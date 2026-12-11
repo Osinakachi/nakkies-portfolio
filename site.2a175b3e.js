@@ -503,8 +503,11 @@
     (function loop() { ccx += (tx - ccx) * .2; ccy += (ty - ccy) * .2; cur.style.transform = 'translate3d(' + ccx.toFixed(1) + 'px,' + ccy.toFixed(1) + 'px,0)'; raf(loop); })();
     d.addEventListener('pointerover', function (e) {
       var v = e.target.closest('[data-cursor]'), a = e.target.closest('a,button,input,textarea');
-      cur.classList.toggle('is-view', !!v);
-      cur.classList.toggle('is-link', !v && !!a);
+      /* Kiva gets the real pointer only: the blend-mode dot would invert her colours (blue face, white hair) */
+      var kv = e.target.closest('.nd-launch,.nd-panel,.nd-wrap');
+      cur.classList.toggle('is-hide', !!kv);
+      cur.classList.toggle('is-view', !kv && !!v);
+      cur.classList.toggle('is-link', !kv && !v && !!a);
       label.textContent = v ? (v.getAttribute('data-cursor') === 'talk' ? 'Say hi' : 'View') : '';
     });
     d.documentElement.addEventListener('pointerleave', function () { tx = ty = -100; });
