@@ -1554,6 +1554,10 @@ html[data-theme="light"] .about-more{color:#3A3450}
 html[data-theme="light"] .globe-hint{background:rgba(255,255,255,.6)}
 @media (max-width:767px){.globe-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.globe-hint svg{animation:none}}
+
+/* Tighter hand-off from a closing bridge line into the next section (dark to dark only; light cards keep their breathing room) */
+.section:not(.light):has(> .wrap > .bridge:last-child):has(+ .section:not(.light)){padding-bottom:max(2.5rem,calc(var(--sp-section) * .45))}
+.section:not(.light):has(> .wrap > .bridge:last-child)+.section:not(.light){padding-top:max(3.5rem,calc(var(--sp-section) * .7))}
 /* Résumé print sheet: prints only the résumé, light paper and ink text in any theme, laid out like the downloadable PDF */
 .rs-contact{display:none}
 @media print{
