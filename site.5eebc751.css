@@ -144,6 +144,15 @@ button,input,textarea,select{font:inherit;color:inherit}
   transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background-color .3s;display:none}
 .has-cursor .cursor{display:block}
 .cursor.is-link{width:46px;height:46px;margin:-23px 0 0 -23px}
+.cursor.is-hide{opacity:0;width:0;height:0;margin:0}
+/* Kiva launcher hover: a warm lift and a little hello nod, never a colour change */
+html .nd-launch{isolation:isolate}
+html .nd-launch::after{content:"";position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,184,107,.38),rgba(255,122,184,.16) 60%,transparent);opacity:0;z-index:-2;transition:opacity .3s;pointer-events:none}
+html .nd-launch:hover::after,html .nd-launch:focus-visible::after{opacity:1}
+html .nd-launch:hover::before{opacity:1}
+html .nd-launch:hover img{animation:nk-kiva-hi .9s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes nk-kiva-hi{0%{transform:rotate(0) scale(1)}35%{transform:rotate(-7deg) scale(1.04)}70%{transform:rotate(4deg) scale(1.04)}100%{transform:rotate(0) scale(1.03)}}
+@media (prefers-reduced-motion:reduce){html .nd-launch:hover img{animation:none}}
 .cursor.is-view{width:110px;height:110px;margin:-55px 0 0 -55px;background:var(--lilac);mix-blend-mode:normal;display:grid;place-items:center}
 .cursor-label{font-size:.85rem;font-weight:800;color:var(--ink);opacity:0;transition:opacity .2s}
 .cursor.is-view .cursor-label{opacity:1}
