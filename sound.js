@@ -1,7 +1,7 @@
 /* Kiva sound: the site's sound identity.
    Off until the visitor turns it on with the speaker button in the header.
    The choice is remembered on this device (localStorage "nk-sound").
-   Nothing ever plays on page load; sounds load only after sound is turned on.
+   Sounds load only after sound is turned on. Once on, the music carries on from page to page.
    Sounds were synthesized for this site (see /mnt/project-files/brand/sound/). */
 (function (w, d) {
   'use strict';
@@ -78,15 +78,27 @@
   function musicPos() {
     return music ? (ctx.currentTime - musicAt) % Math.min(LOOP, musicBuf.duration) : 0;
   }
+  /* Where the song should be now: the spot it reached on the last page, plus the time the
+     next page took to load, so a page change feels like one continuous song. */
+  function savedPlace(len) {
+    try {
+      var v = JSON.parse(w.sessionStorage.getItem(POS) || 'null');
+      if (typeof v === 'number') return { at: v % len, fresh: false };
+      if (!v || typeof v.p !== 'number') return null;
+      var away = (Date.now() - v.t) / 1000;
+      return { at: (v.p + (away > 0 && away < 60 ? away : 0)) % len, fresh: away >= 0 && away < 15 };
+    } catch (e) { return null; }
+  }
   function startMusic(delay) {
     loadMusic().then(function () {
-      if (!on || !musicBuf || music) return;
-      var len = Math.min(LOOP, musicBuf.duration), from = 0;
-      try { from = (parseFloat(w.sessionStorage.getItem(POS)) || 0) % len; } catch (e) {}
+      if (!on || !musicBuf || music || !ctx || ctx.state !== 'running') return;
+      var len = Math.min(LOOP, musicBuf.duration), place = savedPlace(len);
+      var from = place ? place.at : 0;
       var now = ctx.currentTime + (delay || 0);
       musicGain = ctx.createGain(); musicGain.connect(out);
       musicGain.gain.setValueAtTime(0, now);
-      musicGain.gain.linearRampToValueAtTime(MUSIC_GAIN, now + 4);
+      /* carrying on from the last page: a quick swell; a fresh start: a slow one */
+      musicGain.gain.linearRampToValueAtTime(MUSIC_GAIN, now + (place && place.fresh ? .35 : 4));
       music = ctx.createBufferSource(); music.buffer = musicBuf;
       music.loop = true; music.loopStart = 0; music.loopEnd = len;
       music.connect(musicGain); music.start(now, from);
@@ -105,7 +117,7 @@
   }
   /* carry the music's place from page to page, so it continues rather than restarts */
   w.addEventListener('pagehide', function () {
-    if (music) try { w.sessionStorage.setItem(POS, String(musicPos())); } catch (e) {}
+    if (music) try { w.sessionStorage.setItem(POS, JSON.stringify({ p: musicPos(), t: Date.now() })); } catch (e) {}
   });
 
   /* ---------- the toggle ---------- */
@@ -167,7 +179,7 @@
     try { w.localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
     paint();
     if (on) {
-      load().then(function () { play('kiva-chime'); startMusic(1.2); });
+      load().then(function () { return ctx.resume(); }).then(function () { play('kiva-chime'); startMusic(1.2); });
     } else if (ctx) {
       stopMusic();
       /* one last soft goodbye, played past the off switch */
@@ -175,15 +187,27 @@
     }
   });
 
-  /* A remembered "on" waits for the visitor's first tap or key press:
-     browsers only let sound start from a real gesture, and we never play on load. */
+  /* A remembered "on" picks the music straight back up on the next page. Chrome and Edge allow
+     that after a click on the same site; Safari and Firefox insist on a fresh tap or key press
+     on every page, so there the music waits for the first one (never on a scroll: browsers
+     don't count scrolling). We never start sound for someone who hasn't turned it on. */
   if (on) {
-    var GESTURES = ['pointerdown', 'keydown', 'touchend'];
-    var wake = function () {
+    var GESTURES = ['pointerdown', 'pointerup', 'mousedown', 'click', 'keydown', 'touchend'];
+    var started = false;
+    var go = function () {
+      if (started || !on || !ctx || ctx.state !== 'running') return;
+      started = true;
       GESTURES.forEach(function (g) { d.removeEventListener(g, wake, true); });
-      if (on) { load(); startMusic(0); }
+      load(); startMusic(0);
     };
+    var wake = function () { if (!on) return; context(); var r = ctx.resume(); if (r && r.then) r.then(go, function () {}); go(); };
     GESTURES.forEach(function (g) { d.addEventListener(g, wake, true); });
+    context();
+    loadMusic();
+    if (ctx.onstatechange !== undefined) ctx.addEventListener('statechange', go);
+    var tried = ctx.resume();
+    if (tried && tried.then) tried.then(go, function () {});
+    go();
   }
 
   /* ---------- what makes a sound ---------- */
