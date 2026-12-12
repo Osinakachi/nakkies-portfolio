@@ -373,9 +373,7 @@
     }
   }
 
-  /* ------------------------------------------------------------ résumé page: print and download toast */
-  var lastPrint = 0;
-  $$('[data-print]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); var n = Date.now(); if (n - lastPrint < 1000) return; lastPrint = n; w.print(); }); });
+  /* ------------------------------------------------------------ back to top link */
   $$('.to-top').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); w.scrollTo({ top: 0, behavior: 'smooth' }); }); });
 
   /* ------------------------------------------------------------ floating back to top
