@@ -1633,3 +1633,8 @@ html.menu-open .nk-totop,body:has(.nd-launch[aria-expanded=true]) .nk-totop{opac
 @media (max-width:640px){.nk-totop{right:21px;bottom:84px;width:46px;height:46px}}
 @media print{.nk-totop{display:none}}
 @media (prefers-reduced-motion:reduce){.nk-totop,.nk-totop.is-on,.nk-totop-arrow{transition:opacity .2s,visibility 0s}.nk-totop{transform:none}}
+
+/* ===== Let's talk note: swirly arrow draws whole at every width ===== */
+.footer .talk-note{display:block;text-align:center;padding-inline:1rem;white-space:normal}
+.talk-note>.nw{display:inline;white-space:nowrap}
+.talk-note .talk-arrow{display:inline-block;width:clamp(56px,6vw,76px);height:auto;overflow:visible;margin-left:.5rem;vertical-align:-.45em}
